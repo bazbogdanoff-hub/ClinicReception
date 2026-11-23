@@ -1,34 +1,13 @@
-using System.Globalization;
 using System.Text;
-using ClinicReception.Core.Domain;
+using ClinicReception.Core;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-Appointment appointment = new()
-{
-    Id = 1,
-    PatientId = 10,
-    DoctorCode = "DOC-001",
-    ScheduledAt = DateTimeOffset.Now,
-};
-
-appointment.AddItem(new VisitItem
-{
-    ServiceCode = "SRV-001",
-    Quantity = 1,
-    UnitPrice = 450.00m,
-});
-appointment.AddItem(new VisitItem
-{
-    ServiceCode = "SRV-002",
-    Quantity = 2,
-    UnitPrice = 120.50m,
-});
-
-string total = appointment.Total()
-    .ToString("F2", CultureInfo.InvariantCulture);
-
-Console.WriteLine($"Запис #{appointment.Id}");
-Console.WriteLine($"Стан: {appointment.Status}");
-Console.WriteLine($"Позицій: {appointment.Items.Count}");
-Console.WriteLine($"Сума: {total}");
+var z = new zapys("A-1001", "Іваненко");
+z.Add("SRV-1", 3, 250m);
+z.Add("SRV-2", 12, 90m);
+Console.WriteLine(z.ProcessData(false));
+Console.WriteLine(z.ProcessData(true));
+Console.WriteLine(z.Ck());
+Console.WriteLine(z.Chg(1));
+Console.Write(z.Rep());
