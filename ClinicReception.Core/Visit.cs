@@ -4,29 +4,37 @@ using System.Linq;
 
 namespace ClinicReception.Core;
 
-// клас
+/// <summary>Запис пацієнта на прийом із переліком наданих послуг.</summary>
 public class Visit
 {
     private List<string[]> _lines = new List<string[]>();
-    private int _status = 0; // 0-призн,1-підтв,2-проведено,3-скасов
 
-    // public string prim; // примітка, поки не треба
+    // стан зберігаємо числом: 0 призначено, 1 підтверджено, 2 проведено, 3 скасовано
+    private int _status = 0;
 
-    // конструктор
+    /// <summary>Створює запис на прийом.</summary>
+    /// <param name="id">Номер запису.</param>
+    /// <param name="patientName">Прізвище пацієнта.</param>
     public Visit(string id, string patientName)
     {
-        Id = id; // ставимо id
-        PatientName = patientName; // ставимо patientName
-        CreatedAt = DateTime.Now; // ставимо дату
+        Id = id;
+        PatientName = patientName;
+        CreatedAt = DateTime.Now;
     }
 
+    /// <summary>Номер запису.</summary>
     public string Id { get; private set; }
 
+    /// <summary>Прізвище пацієнта.</summary>
     public string PatientName { get; private set; }
 
+    /// <summary>Час створення запису.</summary>
     public DateTime CreatedAt { get; private set; }
 
-    // пошук
+    /// <summary>Шукає запис за номером.</summary>
+    /// <param name="visits">Список записів.</param>
+    /// <param name="visitId">Номер запису.</param>
+    /// <returns>Знайдений запис або <c>null</c>.</returns>
     public static Visit? FindById(List<Visit> visits, string visitId)
     {
         for (int i = 0; i < visits.Count; i++)
@@ -40,17 +48,22 @@ public class Visit
         return null;
     }
 
-    // метод додавання
+    /// <summary>Додає послугу до запису.</summary>
+    /// <param name="serviceCode">Код послуги.</param>
+    /// <param name="quantity">Кількість.</param>
+    /// <param name="unitPrice">Ціна за одиницю.</param>
     public void AddItem(string serviceCode, int quantity, decimal unitPrice)
     {
         string[] line = new string[3];
         line[0] = serviceCode;
         line[1] = quantity.ToString();
         line[2] = unitPrice.ToString();
-        _lines.Add(line); // додаємо line у _lines
+        _lines.Add(line);
     }
 
-    // CalculateTotal
+    /// <summary>Рахує вартість прийому зі знижками й ПДВ.</summary>
+    /// <param name="isRegularPatient">Чи є пацієнт постійним.</param>
+    /// <returns>Сума до сплати, округлена до копійок.</returns>
     public decimal CalculateTotal(bool isRegularPatient)
     {
         decimal total = 0;
@@ -59,11 +72,11 @@ public class Visit
         {
             int quantity = int.Parse(_lines[i][1]);
             decimal unitPrice = decimal.Parse(_lines[i][2]);
-            total = total + (quantity * unitPrice); // додаємо до суми
-            lineCount = lineCount + 1; // збільшуємо lineCount на одиницю
+            total = total + (quantity * unitPrice);
+            lineCount = lineCount + 1;
         }
 
-        // if (total > 500) { total = total - 50; } // стара знижка
+        // знижки не сумуються: діє лише одна, тому else if
         if (isRegularPatient == true && total > 1000)
         {
             total = total * 0.9m;
@@ -87,11 +100,14 @@ public class Visit
             total = 0;
         }
 
+        // ПДВ 20 %
         total = total + (total * 0.2m);
-        return Math.Round(total, 2); // повертаємо total
+        return Math.Round(total, 2);
     }
 
-    // міняємо статус
+    /// <summary>Змінює статус запису, якщо перехід дозволений.</summary>
+    /// <param name="newStatus">Новий статус (1, 2 або 3).</param>
+    /// <returns><c>true</c>, якщо статус змінено.</returns>
     public bool TryChangeStatus(int newStatus)
     {
         if (_status == 0 && newStatus == 1)
@@ -112,10 +128,11 @@ public class Visit
             return true;
         }
 
-        return false; // не можна
+        return false;
     }
 
-    // перевірка
+    /// <summary>Перевіряє, чи запис заповнений коректно.</summary>
+    /// <returns><c>true</c>, якщо запис коректний.</returns>
     public bool IsValid()
     {
         if (Id != null
@@ -135,7 +152,8 @@ public class Visit
         }
     }
 
-    // звіт
+    /// <summary>Формує текстовий звіт по записі.</summary>
+    /// <returns>Рядки з послугами та підсумок.</returns>
     public string BuildReport()
     {
         string report = string.Empty;
@@ -150,6 +168,6 @@ public class Visit
         }
 
         report = report + "Разом: " + CalculateTotal(false) + "\n";
-        return report; // повертаємо report
+        return report;
     }
 }
