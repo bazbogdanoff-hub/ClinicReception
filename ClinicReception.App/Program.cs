@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using ClinicReception.Core.Domain;
 
@@ -14,11 +14,15 @@ Appointment appointment = new()
 
 appointment.AddItem(new VisitItem
 {
-    ServiceCode = "SRV-001", Quantity = 1, UnitPrice = 450.00m,
+    ServiceCode = "SRV-001",
+    Quantity = 1,
+    UnitPrice = 450.00m,
 });
 appointment.AddItem(new VisitItem
 {
-    ServiceCode = "SRV-002", Quantity = 2, UnitPrice = 120.50m,
+    ServiceCode = "SRV-002",
+    Quantity = 2,
+    UnitPrice = 120.50m,
 });
 
 string total = appointment.Total()
