@@ -5,16 +5,22 @@ public sealed class Appointment
 {
     private readonly List<VisitItem> _items = new();
 
+    /// <summary>Номер запису.</summary>
     public int Id { get; init; }
 
+    /// <summary>Номер пацієнта.</summary>
     public int PatientId { get; init; }
 
+    /// <summary>Код лікаря.</summary>
     public string DoctorCode { get; init; } = string.Empty;
 
+    /// <summary>Поточний стан запису.</summary>
     public VisitStatus Status { get; set; } = VisitStatus.Scheduled;
 
+    /// <summary>Дата й час прийому.</summary>
     public DateTimeOffset ScheduledAt { get; init; }
 
+    /// <summary>Позиції прийому.</summary>
     public IReadOnlyList<VisitItem> Items => _items;
 
     /// <summary>Додає позицію до прийому.</summary>
