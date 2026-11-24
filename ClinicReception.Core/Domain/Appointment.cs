@@ -24,9 +24,11 @@ public sealed class Appointment
     public IReadOnlyList<VisitItem> Items => _items;
 
     /// <summary>Додає позицію до прийому.</summary>
+    /// <param name="item">Позиція прийому.</param>
     public void AddItem(VisitItem item) => _items.Add(item);
 
     /// <summary>Обчислює вартість прийому.</summary>
+    /// <returns>Сума всіх позицій.</returns>
     public decimal Total()
     {
         decimal sum = 0m;
