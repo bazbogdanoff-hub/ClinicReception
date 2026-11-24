@@ -67,3 +67,7 @@ dotnet_diagnostic.SA1201.severity = warning
 dotnet_diagnostic.SA1503.severity = warning
 dotnet_diagnostic.SA1516.severity = warning
 dotnet_diagnostic.IDE0055.severity = warning
+
+[ClinicReception.Tests/**.cs]
+# Імена тестів мають вигляд Метод_Умова_Результат (методичка ЛР3), тому підкреслення дозволені
+dotnet_diagnostic.CA1707.severity = none
