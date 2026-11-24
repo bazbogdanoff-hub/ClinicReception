@@ -3,9 +3,25 @@ namespace ClinicReception.Core;
 /// <summary>Запис пацієнта на прийом із переліком наданих послуг.</summary>
 public class Visit
 {
+    /// <summary>Ставка ПДВ.</summary>
+    public const decimal VatRate = 0.2m;
+
+    private const decimal RegularDiscountThreshold = 1000m;
+    private const decimal RegularDiscountFactor = 0.9m;
+    private const decimal BulkDiscountThreshold = 5000m;
+    private const decimal BulkDiscountFactor = 0.85m;
+    private const int ManyLinesCount = 10;
+    private const decimal ManyLinesDiscount = 100m;
+    private const int MaxLinesCount = 100;
+    private const int MinPatientNameLength = 2;
+
+    private const int StatusScheduled = 0;
+    private const int StatusConfirmed = 1;
+    private const int StatusCompleted = 2;
+    private const int StatusCancelled = 3;
+
     private List<string[]> _lines = new List<string[]>();
 
-    // стан зберігаємо числом: 0 призначено, 1 підтверджено, 2 проведено, 3 скасовано
     private int _status;
 
     /// <summary>Створює запис на прийом.</summary>
@@ -73,18 +89,18 @@ public class Visit
         }
 
         // знижки не сумуються: діє лише одна, тому else if
-        if (isRegularPatient && total > 1000)
+        if (isRegularPatient && total > RegularDiscountThreshold)
         {
-            total = total * 0.9m;
+            total = total * RegularDiscountFactor;
         }
-        else if (total > 5000)
+        else if (total > BulkDiscountThreshold)
         {
-            total = total * 0.85m;
+            total = total * BulkDiscountFactor;
         }
 
-        if (lineCount > 10)
+        if (lineCount > ManyLinesCount)
         {
-            total = total - 100;
+            total = total - ManyLinesDiscount;
         }
 
         if (total < 0)
@@ -92,8 +108,7 @@ public class Visit
             total = 0;
         }
 
-        // ПДВ 20 %
-        total = total + (total * 0.2m);
+        total = total + (total * VatRate);
         return Math.Round(total, 2);
     }
 
@@ -102,21 +117,21 @@ public class Visit
     /// <returns><c>true</c>, якщо статус змінено.</returns>
     public bool TryChangeStatus(int newStatus)
     {
-        if (_status == 0 && newStatus == 1)
+        if (_status == StatusScheduled && newStatus == StatusConfirmed)
         {
-            _status = 1;
+            _status = StatusConfirmed;
             return true;
         }
 
-        if (_status == 1 && newStatus == 2)
+        if (_status == StatusConfirmed && newStatus == StatusCompleted)
         {
-            _status = 2;
+            _status = StatusCompleted;
             return true;
         }
 
-        if (_status == 0 && newStatus == 3)
+        if (_status == StatusScheduled && newStatus == StatusCancelled)
         {
-            _status = 3;
+            _status = StatusCancelled;
             return true;
         }
 
@@ -130,11 +145,11 @@ public class Visit
         return Id != null
             && Id != string.Empty
             && PatientName != null
-            && PatientName.Length > 2
+            && PatientName.Length > MinPatientNameLength
             && _lines.Count > 0
-            && _lines.Count < 100
-            && _status >= 0
-            && _status <= 3;
+            && _lines.Count < MaxLinesCount
+            && _status >= StatusScheduled
+            && _status <= StatusCancelled;
     }
 
     /// <summary>Формує текстовий звіт по записі.</summary>
