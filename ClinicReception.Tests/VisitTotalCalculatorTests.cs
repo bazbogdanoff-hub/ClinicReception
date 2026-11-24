@@ -1,9 +1,10 @@
+using ClinicReception.Core.Billing;
 using ClinicReception.Core.Legacy;
 
 namespace ClinicReception.Tests;
 
-/// <summary>Характеризаційні тести успадкованого розрахунку: фіксують поточну поведінку.</summary>
-public class LegacyProcessorTests
+/// <summary>Характеризаційні тести розрахунку: числа обчислено вручну за вихідним методом.</summary>
+public class VisitTotalCalculatorTests
 {
     private static readonly DateOnly _tuesday = new(2026, 3, 10);
 
@@ -17,21 +18,21 @@ public class LegacyProcessorTests
             new ServiceLine { Code = "B2", Quantity = 1, UnitPrice = 250m },
         };
 
-        decimal total = LegacyProcessor.Process(
+        decimal total = VisitTotalCalculator.Process(
             1,
             "Іваненко",
             "i@ex.com",
             true,
             lines,
             _tuesday,
-            string.Empty,
-            "Scheduled",
+            null,
+            BillingStatus.Scheduled,
             false,
             60m,
-            out string next);
+            out BillingStatus next);
 
         Assert.Equal(1292.70m, total);
-        Assert.Equal("Confirmed", next);
+        Assert.Equal(BillingStatus.Confirmed, next);
     }
 
     /// <summary>Мала сума: знижка за кодом SALE10 і доплата реєстраційного збору.</summary>
@@ -43,7 +44,7 @@ public class LegacyProcessorTests
             new ServiceLine { Code = "A1", Quantity = 2, UnitPrice = 200m },
         };
 
-        decimal total = LegacyProcessor.Process(
+        decimal total = VisitTotalCalculator.Process(
             2,
             "Петренко",
             "p@ex.com",
@@ -51,12 +52,12 @@ public class LegacyProcessorTests
             lines,
             _tuesday,
             "SALE10",
-            "Confirmed",
+            BillingStatus.Confirmed,
             false,
             60m,
-            out string next);
+            out BillingStatus next);
 
         Assert.Equal(420m, total);
-        Assert.Equal("Completed", next);
+        Assert.Equal(BillingStatus.Completed, next);
     }
 }
