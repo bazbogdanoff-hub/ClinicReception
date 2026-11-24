@@ -1,5 +1,3 @@
-using ClinicReception.Core.Legacy;
-
 namespace ClinicReception.Core.Billing;
 
 /// <summary>Розрахунок суми до сплати за прийом із виділених підпрограм.</summary>
@@ -103,55 +101,19 @@ public static class VisitTotalCalculator
             _ => current,
         };
 
-    /// <summary>Диспетчер: викликає кроки розрахунку в потрібному порядку й за потреби друкує.</summary>
-    /// <param name="visitId">Номер запису.</param>
-    /// <param name="patientName">Прізвище пацієнта.</param>
-    /// <param name="patientEmail">Пошта пацієнта.</param>
-    /// <param name="isRegular">Чи є пацієнт постійним.</param>
-    /// <param name="lines">Позиції рахунку.</param>
-    /// <param name="createdAt">Дата створення запису.</param>
-    /// <param name="promoCode">Код знижки або <c>null</c>.</param>
-    /// <param name="status">Поточний стан.</param>
-    /// <param name="printToConsole">Чи друкувати звіт.</param>
-    /// <param name="registrationFee">Реєстраційний збір.</param>
-    /// <param name="newStatus">Стан після розрахунку.</param>
-    /// <returns>Сума до сплати.</returns>
-    public static decimal Process(
-        int visitId,
-        string patientName,
-        string patientEmail,
-        bool isRegular,
-        IReadOnlyList<ServiceLine> lines,
-        DateOnly createdAt,
-        string? promoCode,
-        BillingStatus status,
-        bool printToConsole,
-        decimal registrationFee,
-        out BillingStatus newStatus)
+    /// <summary>Рахує суму до сплати й наступний стан запису.</summary>
+    /// <param name="request">Запит на розрахунок.</param>
+    /// <returns>Сума до сплати і стан після розрахунку.</returns>
+    public static BillingResult Calculate(BillingRequest request)
     {
-        BillingGuards.EnsureHeaderValid(visitId, patientName, patientEmail);
-        decimal total = SubtotalOf(lines);
-        total -= PatientDiscountOf(total, isRegular);
+        BillingGuards.EnsureRequestValid(request);
+        decimal total = SubtotalOf(request.Lines);
+        total -= PatientDiscountOf(total, request.Patient.IsRegular);
         total -= VolumeDiscountOf(total);
-        total -= PromoDiscountOf(total, promoCode);
-        total -= WeekendDiscountOf(total, createdAt);
-        total += RegistrationFeeOf(total, registrationFee);
-        total = status == BillingStatus.Missed ? 0m : Math.Round(Math.Max(total, 0m), 2);
-        newStatus = NextStatusOf(status, total);
-
-        if (printToConsole)
-        {
-            Console.WriteLine("Запис № " + visitId);
-            Console.WriteLine("Пацієнт: " + patientName);
-            foreach (ServiceLine line in lines)
-            {
-                Console.WriteLine(line.Code + " x " + line.Quantity);
-            }
-
-            Console.WriteLine("Разом: " + total);
-            Console.WriteLine("Стан: " + newStatus);
-        }
-
-        return total;
+        total -= PromoDiscountOf(total, request.PromoCode);
+        total -= WeekendDiscountOf(total, request.CreatedAt);
+        total += RegistrationFeeOf(total, request.RegistrationFee);
+        total = request.Status == BillingStatus.Missed ? 0m : Math.Round(Math.Max(total, 0m), 2);
+        return new BillingResult(total, NextStatusOf(request.Status, total));
     }
 }

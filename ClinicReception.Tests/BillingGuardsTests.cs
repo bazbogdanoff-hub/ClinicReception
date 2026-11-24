@@ -1,5 +1,4 @@
 using ClinicReception.Core.Billing;
-using ClinicReception.Core.Legacy;
 
 namespace ClinicReception.Tests;
 

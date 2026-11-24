@@ -1,5 +1,3 @@
-using ClinicReception.Core.Legacy;
-
 namespace ClinicReception.Core.Billing;
 
 /// <summary>Перевірки передумов для розрахунку рахунку.</summary>
@@ -44,5 +42,16 @@ internal static class BillingGuards
         {
             EnsureLineValid(line);
         }
+    }
+
+    /// <summary>Перевіряє весь запит на розрахунок разом.</summary>
+    /// <param name="request">Запит: заголовок, позиції й збір мають бути коректні.</param>
+    public static void EnsureRequestValid(BillingRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(request.Patient);
+        EnsureHeaderValid(request.VisitId, request.Patient.Name, request.Patient.Email);
+        EnsureLinesValid(request.Lines);
+        ArgumentOutOfRangeException.ThrowIfNegative(request.RegistrationFee);
     }
 }

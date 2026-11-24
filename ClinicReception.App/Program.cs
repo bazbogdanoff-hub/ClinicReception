@@ -1,5 +1,6 @@
 using System.Text;
 using ClinicReception.Core;
+using ClinicReception.Core.Billing;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -11,3 +12,18 @@ Console.WriteLine(visit.CalculateTotal(true));
 Console.WriteLine(visit.IsValid());
 Console.WriteLine(visit.TryChangeStatus(1));
 Console.Write(visit.BuildReport());
+
+var request = new BillingRequest(
+    VisitId: 1001,
+    Patient: new PatientInfo("Іваненко", "i@ex.com", true),
+    Lines: new List<ServiceLine>
+    {
+        new() { Code = "SRV-1", Quantity = 12, UnitPrice = 100m },
+        new() { Code = "SRV-2", Quantity = 1, UnitPrice = 250m },
+    },
+    CreatedAt: new DateOnly(2026, 3, 10),
+    PromoCode: null,
+    Status: BillingStatus.Scheduled,
+    RegistrationFee: 60m);
+BillingResult result = VisitTotalCalculator.Calculate(request);
+Console.WriteLine(result.Total);

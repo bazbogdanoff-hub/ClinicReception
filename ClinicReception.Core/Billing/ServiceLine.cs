@@ -1,4 +1,4 @@
-namespace ClinicReception.Core.Legacy;
+namespace ClinicReception.Core.Billing;
 
 /// <summary>Позиція рахунку за прийом: код послуги, кількість і ціна.</summary>
 public sealed class ServiceLine
