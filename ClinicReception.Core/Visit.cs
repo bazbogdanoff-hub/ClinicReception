@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace ClinicReception.Core;
 
 /// <summary>Запис пацієнта на прийом із переліком наданих послуг.</summary>
@@ -10,7 +6,7 @@ public class Visit
     private List<string[]> _lines = new List<string[]>();
 
     // стан зберігаємо числом: 0 призначено, 1 підтверджено, 2 проведено, 3 скасовано
-    private int _status = 0;
+    private int _status;
 
     /// <summary>Створює запис на прийом.</summary>
     /// <param name="id">Номер запису.</param>
@@ -77,17 +73,13 @@ public class Visit
         }
 
         // знижки не сумуються: діє лише одна, тому else if
-        if (isRegularPatient == true && total > 1000)
+        if (isRegularPatient && total > 1000)
         {
             total = total * 0.9m;
         }
         else if (total > 5000)
         {
             total = total * 0.85m;
-        }
-        else
-        {
-            total = total;
         }
 
         if (lineCount > 10)
@@ -135,21 +127,14 @@ public class Visit
     /// <returns><c>true</c>, якщо запис коректний.</returns>
     public bool IsValid()
     {
-        if (Id != null
+        return Id != null
             && Id != string.Empty
             && PatientName != null
             && PatientName.Length > 2
             && _lines.Count > 0
             && _lines.Count < 100
             && _status >= 0
-            && _status <= 3)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
+            && _status <= 3;
     }
 
     /// <summary>Формує текстовий звіт по записі.</summary>
