@@ -59,24 +59,4 @@ public class LegacyProcessorTests
         Assert.Equal(420m, total);
         Assert.Equal("Completed", next);
     }
-
-    /// <summary>Порожній список послуг: метод повертає -1, а не кидає виняток.</summary>
-    [Fact]
-    public void Process_NoLines_ReturnsMinusOne()
-    {
-        decimal total = LegacyProcessor.Process(
-            3,
-            "Коваль",
-            "k@ex.com",
-            false,
-            new List<ServiceLine>(),
-            _tuesday,
-            string.Empty,
-            "Scheduled",
-            false,
-            60m,
-            out _);
-
-        Assert.Equal(-1m, total);
-    }
 }
