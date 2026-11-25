@@ -1,4 +1,5 @@
 using ClinicReception.Core.Billing;
+using ClinicReception.Core.Reporting;
 
 namespace ClinicReception.Tests;
 
@@ -11,18 +12,7 @@ public class VisitTotalCalculatorTests
     [Fact]
     public void Calculate_RegularPatient_Returns1292()
     {
-        BillingRequest request = new(
-            VisitId: 1,
-            Patient: new PatientInfo("Іваненко", "i@ex.com", true),
-            Lines: new List<ServiceLine>
-            {
-                new() { Code = "A1", Quantity = 12, UnitPrice = 100m },
-                new() { Code = "B2", Quantity = 1, UnitPrice = 250m },
-            },
-            CreatedAt: _tuesday,
-            PromoCode: null,
-            Status: BillingStatus.Scheduled,
-            RegistrationFee: 60m);
+        BillingRequest request = BuildSampleRequest();
 
         BillingResult result = VisitTotalCalculator.Calculate(request);
 
@@ -51,4 +41,53 @@ public class VisitTotalCalculatorTests
         Assert.Equal(420m, result.Total);
         Assert.Equal(BillingStatus.Completed, result.Status);
     }
+
+    /// <summary>Пацієнт не з'явився: сума нульова, стан не змінюється.</summary>
+    [Fact]
+    public void Calculate_Missed_ReturnsZero()
+    {
+        BillingRequest request = BuildSampleRequest() with { Status = BillingStatus.Missed };
+
+        BillingResult result = VisitTotalCalculator.Calculate(request);
+
+        Assert.Equal(0m, result.Total);
+        Assert.Equal(BillingStatus.Missed, result.Status);
+    }
+
+    /// <summary>Звіт містить рядок із сумою, без виведення в консоль.</summary>
+    [Fact]
+    public void TextOf_ContainsTotalLine()
+    {
+        BillingRequest request = BuildSampleRequest();
+        BillingResult result = VisitTotalCalculator.Calculate(request);
+
+        string text = VisitReport.TextOf(request, result);
+
+        Assert.Contains("Разом: 1292.70", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>Друк пише в переданий потік, тому його можна перевірити.</summary>
+    [Fact]
+    public void Print_WritesReportToOutput()
+    {
+        using StringWriter writer = new();
+        VisitReportPrinter printer = new(writer);
+
+        printer.Print("Разом: 10.00");
+
+        Assert.Contains("10.00", writer.ToString(), StringComparison.Ordinal);
+    }
+
+    private static BillingRequest BuildSampleRequest() => new(
+        VisitId: 1,
+        Patient: new PatientInfo("Іваненко", "i@ex.com", true),
+        Lines: new List<ServiceLine>
+        {
+            new() { Code = "A1", Quantity = 12, UnitPrice = 100m },
+            new() { Code = "B2", Quantity = 1, UnitPrice = 250m },
+        },
+        CreatedAt: _tuesday,
+        PromoCode: null,
+        Status: BillingStatus.Scheduled,
+        RegistrationFee: 60m);
 }

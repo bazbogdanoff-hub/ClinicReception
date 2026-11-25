@@ -1,6 +1,7 @@
 using System.Text;
 using ClinicReception.Core;
 using ClinicReception.Core.Billing;
+using ClinicReception.Core.Reporting;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -26,4 +27,5 @@ var request = new BillingRequest(
     Status: BillingStatus.Scheduled,
     RegistrationFee: 60m);
 BillingResult result = VisitTotalCalculator.Calculate(request);
-Console.WriteLine(result.Total);
+string report = VisitReport.TextOf(request, result);
+new VisitReportPrinter(Console.Out).Print(report);

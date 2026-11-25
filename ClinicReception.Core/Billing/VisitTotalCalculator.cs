@@ -85,6 +85,7 @@ public static class VisitTotalCalculator
     /// <returns>Збір, який додається до суми.</returns>
     public static decimal RegistrationFeeOf(decimal amount, decimal registrationFee)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
         ArgumentOutOfRangeException.ThrowIfNegative(registrationFee);
         return amount < PricingRules.NoFeeFrom ? registrationFee : 0m;
     }
@@ -94,12 +95,15 @@ public static class VisitTotalCalculator
     /// <param name="total">Сума до сплати.</param>
     /// <returns>Стан після розрахунку.</returns>
     public static BillingStatus NextStatusOf(BillingStatus current, decimal total)
-        => current switch
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(total);
+        return current switch
         {
             BillingStatus.Scheduled when total > 0m => BillingStatus.Confirmed,
             BillingStatus.Confirmed => BillingStatus.Completed,
             _ => current,
         };
+    }
 
     /// <summary>Рахує суму до сплати й наступний стан запису.</summary>
     /// <param name="request">Запит на розрахунок.</param>
