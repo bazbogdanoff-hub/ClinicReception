@@ -1,0 +1,20 @@
+# Аудит SOLID коду з теки Legacy
+
+| Принцип | Доказ у коді | Наслідок (майбутня зміна вимог) | Засіб |
+|---|---|---|---|
+| SRP | `AppointmentManager` рахує суму й пише файл і лист у `Place`, будує звіт у `BuildCsvReport`, архівує в `Archive` | Новий формат звіту змушує редагувати клас, у якому рахуються гроші | Поділити на сервіс, сховище і формувач звіту |
+| OCP | `Place`: ланцюжок `if (customerType == "regular") ... else if "vip" ... "staff"` | Знижка для пенсіонерів вимагає правити перевірений метод `Place` | `IPricingPolicy` і окрема реалізація на кожен тип клієнта |
+| LSP | `ArchivedAppointment.AddLine` кидає `NotSupportedException`, хоча успадковує `LegacyAppointment` | Копіювання позицій в архів у `Archive` падає на першому ж `AddLine` | Композиція: архів містить запис і не має `AddLine` |
+| ISP | `IAppointmentStore`: 7 методів, серед них `SendEmail`, `Backup`, `PrintInvoice` | Сховище в базі даних буде змушене реалізувати пошту й друк | Вузькі інтерфейси: сховище окремо, `INotifier` окремо |
+| DIP | `private readonly FileAppointmentStore _store = new ...; SmtpMailer _mailer = new ...` | Заміна листів на SMS або файлу на базу вимагає правити `AppointmentManager`, а тест без файлів неможливий | Залежності як інтерфейси в конструкторі |
+
+Причин для зміни в `AppointmentManager` п'ять: правила знижок, спосіб зберігання,
+сповіщення, формат і виведення звіту, правила архівування.
+
+Із 7 методів `IAppointmentStore` менеджеру потрібні дії лише двох: `SaveToFile` і `SendEmail`.
+
+Зміни назв: `OrderManager` → `AppointmentManager`, `LegacyOrder` → `LegacyAppointment`,
+`ArchivedOrder` → `ArchivedAppointment`, `IOrderStore` → `IAppointmentStore`,
+`FileOrderStore` → `FileAppointmentStore`. `FileAppointmentStore` і `SmtpMailer` дописані,
+щоб код компілювався; поштовий клієнт є заглушкою. Параметр `to` перейменовано на `recipient`
+(вимога аналізатора CA1716).
