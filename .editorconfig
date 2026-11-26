@@ -71,7 +71,3 @@ dotnet_diagnostic.IDE0055.severity = warning
 [ClinicReception.Tests/**.cs]
 # Імена тестів мають вигляд Метод_Умова_Результат (методичка ЛР3), тому підкреслення дозволені
 dotnet_diagnostic.CA1707.severity = none
-
-# Тимчасово: код "до рефакторингу" ЛР4, прибирається разом із текою Legacy.
-[ClinicReception.Core/Legacy/**.cs]
-dotnet_diagnostic.CA1822.severity = none

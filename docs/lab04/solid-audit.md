@@ -18,3 +18,23 @@
 `FileOrderStore` → `FileAppointmentStore`. `FileAppointmentStore` і `SmtpMailer` дописані,
 щоб код компілювався; поштовий клієнт є заглушкою. Параметр `to` перейменовано на `recipient`
 (вимога аналізатора CA1716).
+
+## Після рефакторингу
+
+Код «до» видалено з гілки, він лишився в коміті `0f3b5c1`.
+
+| Принцип | Було | Стало |
+|---|---|---|
+| SRP | `AppointmentManager` рахує, зберігає, сповіщає, звітує, архівує | `AppointmentService`, `InMemoryAppointmentRepository`, `AppointmentCsvReport` |
+| OCP | `if/else` за типом клієнта | `IPricingPolicy` і словник політик у `Program.cs` |
+| LSP | `ArchivedAppointment : LegacyAppointment`, `AddLine` кидає виняток | `ArchivedAppointment` містить `Appointment`, методу додавання немає |
+| ISP | `IAppointmentStore` із 7 методами | `IAppointmentRepository` і `INotifier` |
+| DIP | `new FileAppointmentStore()`, `new SmtpMailer()` у полях | три інтерфейси в конструкторі сервісу |
+
+Свідомі відмінності від старого коду:
+
+- Знижка 50 грн за суму понад 1000 лишилася в `AppointmentService.TotalOf`.
+- `Place` більше не змінює стан: для цього є метод `Confirm`.
+- Замість файлів сховище в пам'яті, замість пошти сповіщення в `TextWriter`.
+- Архівувати можна лише запис у кінцевому стані, інакше його позиції могли б змінитися.
+- У CSV додано перенос рядка після кожного запису, стан пишеться назвою, а не числом.
