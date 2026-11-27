@@ -27,6 +27,20 @@ public class VolumeDiscountTests
         Assert.Equal((decimal)expected, actual);
     }
 
+    /// <summary>Навіть за дуже великої суми більше 800 грн не скидаємо.</summary>
+    [Fact]
+    public void VolumeDiscountOf_HugeAmount_IsCappedAtMax()
+    {
+        // Arrange
+        decimal sum = 10000m;
+
+        // Act
+        decimal actual = VisitTotalCalculator.VolumeDiscountOf(sum);
+
+        // Assert
+        Assert.Equal(800m, actual);
+    }
+
     /// <summary>Від'ємна сума відхиляється з назвою параметра.</summary>
     /// <param name="amount">Некоректна сума.</param>
     [Theory]
