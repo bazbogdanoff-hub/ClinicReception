@@ -1,3 +1,4 @@
+using System.Globalization;
 using ClinicReception.Core.Abstractions;
 using ClinicReception.Core.Domain;
 
@@ -40,6 +41,19 @@ public sealed class AppointmentService
         ArgumentNullException.ThrowIfNull(appointment);
         _repository.Add(appointment);
         _notifier.Notify($"Запис {appointment.Id}: {TotalOf(appointment):0.00}");
+    }
+
+    /// <summary>Додає позицію з рядків вводу (без барикади).</summary>
+    /// <param name="appointmentId">Номер запису.</param>
+    /// <param name="serviceCode">Код послуги.</param>
+    /// <param name="quantity">Кількість рядком.</param>
+    /// <param name="price">Ціна рядком.</param>
+    public void AddItem(int appointmentId, string serviceCode, string quantity, string price)
+    {
+        Appointment appointment = _repository.GetById(appointmentId);
+        int parsedQuantity = int.Parse(quantity, CultureInfo.CurrentCulture);
+        decimal parsedPrice = decimal.Parse(price, CultureInfo.CurrentCulture);
+        appointment.AddItem(new VisitItem(serviceCode, parsedQuantity, parsedPrice));
     }
 
     /// <summary>Обчислює вартість запису: ціни позицій і знижка за велику суму.</summary>
