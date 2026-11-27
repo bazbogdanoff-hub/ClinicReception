@@ -1,4 +1,5 @@
 using System.Text;
+using ClinicReception.App;
 using ClinicReception.Core;
 using ClinicReception.Core.Abstractions;
 using ClinicReception.Core.Billing;
@@ -51,3 +52,30 @@ appointment.AddItem(new VisitItem("SRV-1", 2, 250m));
 service.Place(appointment);
 Console.WriteLine($"Сума: {service.TotalOf(appointment):0.00}");
 Console.Write(AppointmentCsvReport.BuildCsv(repository.GetAll(), service.TotalOf));
+
+Console.WriteLine($"Додавання позиції до запису {appointment.Id} (порожній ввід коду — вихід)");
+while (true)
+{
+    Console.Write("Код послуги: ");
+    string? code = Console.ReadLine();
+    if (string.IsNullOrEmpty(code))
+    {
+        break;
+    }
+
+    Console.Write("Кількість: ");
+    string? quantity = Console.ReadLine();
+    Console.Write("Ціна: ");
+    string? price = Console.ReadLine();
+
+    var parsed = VisitItemParser.Parse(code, quantity, price);
+    if (!parsed.IsSuccess)
+    {
+        Console.WriteLine($"Помилка вводу: {parsed.Error}");
+        continue;
+    }
+
+    service.AddItem(appointment.Id, parsed.Value!);
+    Console.WriteLine($"Додано. Сума: {service.TotalOf(appointment):0.00}");
+    break;
+}
