@@ -1,5 +1,6 @@
 using ClinicReception.Core.Data;
 using ClinicReception.Core.Domain;
+using ClinicReception.Core.Errors;
 using ClinicReception.Core.Notifications;
 using ClinicReception.Core.Pricing;
 using ClinicReception.Core.Services;
@@ -41,6 +42,22 @@ public class DomainInvariantTests
         appointment.AddItem(new VisitItem("SRV-1", 2, 100m));
 
         Assert.Equal(180m, service.TotalOf(appointment));
+    }
+
+    /// <summary>Порожній запис не підтверджується, виняток називає правило.</summary>
+    [Fact]
+    public void Confirm_NoItems_ThrowsDomainRule()
+    {
+        var repository = new InMemoryAppointmentRepository();
+        repository.Add(NewAppointment());
+        var service = new AppointmentService(
+            repository,
+            new RegularPricingPolicy(),
+            new TextWriterNotifier(TextWriter.Null));
+
+        var error = Assert.Throws<DomainRuleException>(() => service.Confirm(1));
+
+        Assert.Equal("appointment.empty", error.Rule);
     }
 
     private static Appointment NewAppointment() =>

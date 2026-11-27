@@ -50,10 +50,7 @@ public sealed class AppointmentService
     public void AddItem(int appointmentId, VisitItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        Appointment appointment = _repository.GetById(appointmentId)
-            ?? throw new DomainRuleException(
-                "appointment.exists",
-                $"Запис {appointmentId} не знайдено");
+        Appointment appointment = Find(appointmentId);
         if (appointment.Status != VisitStatus.Scheduled)
         {
             throw new DomainRuleException(
@@ -64,29 +61,27 @@ public sealed class AppointmentService
         appointment.AddItem(item);
     }
 
-    /// <summary>Підтверджує запис і повідомляє про невдачу кодом.</summary>
+    /// <summary>Підтверджує призначений запис із позиціями.</summary>
     /// <param name="appointmentId">Номер запису.</param>
-    /// <returns>0, або -1, -2, -3 при помилці.</returns>
-    public int Confirm(int appointmentId)
+    /// <exception cref="DomainRuleException">Запису немає або його не можна підтвердити.</exception>
+    public void Confirm(int appointmentId)
     {
-        Appointment? appointment = _repository.GetById(appointmentId);
-        if (appointment == null)
-        {
-            return -1;
-        }
-
+        Appointment appointment = Find(appointmentId);
         if (appointment.Status != VisitStatus.Scheduled)
         {
-            return -2;
+            throw new DomainRuleException(
+                "appointment.confirmable",
+                $"Запис {appointmentId} у стані {appointment.Status}, підтвердити не можна");
         }
 
         if (appointment.Items.Count == 0)
         {
-            return -3;
+            throw new DomainRuleException(
+                "appointment.empty",
+                $"У записі {appointmentId} немає позицій");
         }
 
         appointment.Confirm();
-        return 0;
     }
 
     /// <summary>Обчислює вартість запису: ціни позицій і знижка за велику суму.</summary>
@@ -98,4 +93,10 @@ public sealed class AppointmentService
         decimal total = appointment.Items.Sum(_pricing.PriceOf);
         return total > BulkThreshold ? total - BulkDiscount : total;
     }
+
+    private Appointment Find(int appointmentId) =>
+        _repository.GetById(appointmentId)
+        ?? throw new DomainRuleException(
+            "appointment.exists",
+            $"Запис {appointmentId} не знайдено");
 }
