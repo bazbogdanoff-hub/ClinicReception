@@ -5,101 +5,43 @@ namespace ClinicReception.Tests;
 /// <summary>Знижка за обсягом: тести за класами еквівалентності та межами.</summary>
 public class VolumeDiscountTests
 {
-    /// <summary>Нульова сума: знижки немає.</summary>
-    [Fact]
-    public void VolumeDiscountOf_ZeroAmount_ReturnsZero()
+    /// <summary>Сума з кожного класу та по обидва боки меж 2000 і 5000.</summary>
+    /// <param name="amount">Сума замовлення.</param>
+    /// <param name="expected">Очікувана знижка.</param>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(1500, 0)]
+    [InlineData(2000, 0)]
+    [InlineData(2001, 100.05)]
+    [InlineData(5000, 250)]
+    [InlineData(5001, 500.10)]
+    public void VolumeDiscountOf_Boundaries_MatchesTable(double amount, double expected)
     {
-        // Arrange
-        decimal amount = 0m;
+        // Arrange: decimal не є константою компіляції, тому в атрибутах double.
+        decimal sum = (decimal)amount;
 
         // Act
-        decimal actual = VisitTotalCalculator.VolumeDiscountOf(amount);
+        decimal actual = VisitTotalCalculator.VolumeDiscountOf(sum);
 
         // Assert
-        Assert.Equal(0m, actual);
+        Assert.Equal((decimal)expected, actual);
     }
 
-    /// <summary>Звичайна мала сума: знижки немає.</summary>
-    [Fact]
-    public void VolumeDiscountOf_SmallAmount_ReturnsZero()
+    /// <summary>Від'ємна сума відхиляється з назвою параметра.</summary>
+    /// <param name="amount">Некоректна сума.</param>
+    [Theory]
+    [InlineData(-0.01)]
+    [InlineData(-1000)]
+    public void VolumeDiscountOf_NegativeAmount_ThrowsOutOfRange(double amount)
     {
         // Arrange
-        decimal amount = 1500m;
+        decimal sum = (decimal)amount;
 
         // Act
-        decimal actual = VisitTotalCalculator.VolumeDiscountOf(amount);
+        Action act = () => VisitTotalCalculator.VolumeDiscountOf(sum);
 
         // Assert
-        Assert.Equal(0m, actual);
-    }
-
-    /// <summary>Рівно 2000: межа ще без знижки.</summary>
-    [Fact]
-    public void VolumeDiscountOf_ExactlyMediumBorder_ReturnsZero()
-    {
-        // Arrange
-        decimal amount = 2000m;
-
-        // Act
-        decimal actual = VisitTotalCalculator.VolumeDiscountOf(amount);
-
-        // Assert
-        Assert.Equal(0m, actual);
-    }
-
-    /// <summary>Щойно понад 2000: середня знижка 5 %.</summary>
-    [Fact]
-    public void VolumeDiscountOf_AboveMediumBorder_ReturnsFivePercent()
-    {
-        // Arrange
-        decimal amount = 2001m;
-
-        // Act
-        decimal actual = VisitTotalCalculator.VolumeDiscountOf(amount);
-
-        // Assert
-        Assert.Equal(100.05m, actual);
-    }
-
-    /// <summary>Рівно 5000: ще середня знижка.</summary>
-    [Fact]
-    public void VolumeDiscountOf_ExactlyLargeBorder_ReturnsFivePercent()
-    {
-        // Arrange
-        decimal amount = 5000m;
-
-        // Act
-        decimal actual = VisitTotalCalculator.VolumeDiscountOf(amount);
-
-        // Assert
-        Assert.Equal(250m, actual);
-    }
-
-    /// <summary>Щойно понад 5000: велика знижка 10 %.</summary>
-    [Fact]
-    public void VolumeDiscountOf_AboveLargeBorder_ReturnsTenPercent()
-    {
-        // Arrange
-        decimal amount = 5001m;
-
-        // Act
-        decimal actual = VisitTotalCalculator.VolumeDiscountOf(amount);
-
-        // Assert
-        Assert.Equal(500.10m, actual);
-    }
-
-    /// <summary>Від'ємна сума відхиляється.</summary>
-    [Fact]
-    public void VolumeDiscountOf_NegativeAmount_Throws()
-    {
-        // Arrange
-        decimal amount = -0.01m;
-
-        // Act
-        Action act = () => VisitTotalCalculator.VolumeDiscountOf(amount);
-
-        // Assert
-        Assert.Throws<ArgumentOutOfRangeException>(act);
+        var error = Assert.Throws<ArgumentOutOfRangeException>(act);
+        Assert.Equal("amount", error.ParamName);
     }
 }
