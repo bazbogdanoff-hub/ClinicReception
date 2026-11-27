@@ -7,6 +7,10 @@ namespace ClinicReception.App;
 /// <summary>Барикада: перетворює рядки вводу на позицію прийому.</summary>
 public static class VisitItemParser
 {
+    private const int MaxCodeLength = 20;
+
+    private const int MaxQuantity = 1000;
+
     // Без роздільника тисяч: інакше "2,50" мовчки стало б числом 250.
     private const NumberStyles PriceStyle = NumberStyles.AllowDecimalPoint
         | NumberStyles.AllowLeadingWhite
@@ -14,7 +18,7 @@ public static class VisitItemParser
 
     /// <summary>Розбирає код послуги, кількість і ціну.</summary>
     /// <param name="serviceCode">Код послуги.</param>
-    /// <param name="quantity">Кількість, ціле число більше 0.</param>
+    /// <param name="quantity">Кількість, ціле число від 1 до 1000.</param>
     /// <param name="price">Ціна, не менше 0, дробова частина через крапку.</param>
     /// <returns>Готова позиція або пояснення помилки.</returns>
     public static Result<VisitItem> Parse(string? serviceCode, string? quantity, string? price)
@@ -24,9 +28,14 @@ public static class VisitItemParser
             return Result<VisitItem>.Fail("Код послуги порожній");
         }
 
-        if (!int.TryParse(quantity, CultureInfo.InvariantCulture, out int count) || count <= 0)
+        if (serviceCode.Trim().Length > MaxCodeLength)
         {
-            return Result<VisitItem>.Fail("Кількість — ціле число більше 0");
+            return Result<VisitItem>.Fail("Код послуги довший за 20 символів");
+        }
+
+        if (!int.TryParse(quantity, CultureInfo.InvariantCulture, out int count) || count is < 1 or > MaxQuantity)
+        {
+            return Result<VisitItem>.Fail("Кількість — ціле число від 1 до 1000");
         }
 
         if (!decimal.TryParse(price, PriceStyle, CultureInfo.InvariantCulture, out decimal cost))
