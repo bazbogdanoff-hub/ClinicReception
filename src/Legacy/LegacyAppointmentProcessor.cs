@@ -41,12 +41,11 @@ public class LegacyAppointmentProcessor
 
     public string Handle(AppointmentRequest request)
     {
-        var items = request.Items;
+        var error = Validate(request);
+        if (error is not null) return error;
+
+        var items = request.Items!;
         var patient = request.Patient;
-        if (items is null) return "ERR: null";
-        if (items.Count == 0) return "ERR: empty";
-        if (request.State is not (AppointmentState.New or AppointmentState.Paid)) return "ERR: state";
-        if (patient.Email is null || !patient.Email.Contains("@")) return "ERR: mail";
 
         _log.Add("ok " + request.AppointmentId);
 
@@ -64,6 +63,17 @@ public class LegacyAppointmentProcessor
         }
 
         return txt;
+    }
+
+    private static string? Validate(AppointmentRequest request)
+    {
+        if (request.Items is null) return "ERR: null";
+        if (request.Items.Count == 0) return "ERR: empty";
+        if (request.State is not (AppointmentState.New or AppointmentState.Paid))
+            return "ERR: state";
+        var mail = request.Patient.Email;
+        if (mail is null || !mail.Contains("@")) return "ERR: mail";
+        return null;
     }
 
     private static decimal Subtotal(List<VisitLine> items)
