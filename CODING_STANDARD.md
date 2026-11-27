@@ -51,3 +51,152 @@ S — керуючі конструкції та складність, A — м�
 | неявка | `NoShow` | пацієнт не прийшов на підтверджений прийом |
 | архівний запис | `ArchivedAppointment` | закритий запис лише для читання |
 | порушене правило | `DomainRuleException.Rule` | коротке ім'я правила предметної області |
+
+## 2. Іменування
+
+| ID | Рівень | Правило | Чому | Порушення → дотримання | Перевірка |
+|---|---|---|---|---|---|
+| N-01 | ОБОВ'ЯЗКОВО | Простір імен починається з `ClinicReception` і повторює теки, не глибше трьох рівнів | тип легко знайти за простором імен | `Domain` → `ClinicReception.Core.Domain` | огляд, чекліст |
+| N-02 | ОБОВ'ЯЗКОВО | Клас, запис, структура — PascalCase, іменник | назва відповідає на «що це» | `visit_item` → `VisitItem` | IDE1006 |
+| N-03 | ОБОВ'ЯЗКОВО | Інтерфейс — `I` і PascalCase | видно, що це контракт | `AppointmentStore` → `IAppointmentRepository` | CA1715 |
+| N-04 | ОБОВ'ЯЗКОВО | Приватне поле — `_camelCase`, без `this.` | поле одразу відрізняється від параметра | `repository` → `_repository` | IDE1006 |
+| N-05 | ОБОВ'ЯЗКОВО | Константа — PascalCase | так прийнято в .NET | `MAX_QUANTITY` → `MaxQuantity` | IDE1006 |
+| N-06 | ОБОВ'ЯЗКОВО | Перелічення в однині, члени PascalCase | значення читається як `VisitStatus.Cancelled` | `VisitStatuses` → `VisitStatus` | CA1717, огляд |
+| N-07 | ОБОВ'ЯЗКОВО | Метод — PascalCase, дієслово або `…Of` для обчислення | ім'я каже, що метод зробить чи поверне | `Calc` → `TotalOf` | огляд |
+| N-08 | РЕКОМЕНДОВАНО | Асинхронний метод має суфікс `Async` | видно, що результат треба чекати | `Load` → `LoadAsync` | огляд |
+| N-09 | ОБОВ'ЯЗКОВО | Булева властивість починається з `Is`, `Has`, `Can` | читається як запитання | `Flag` → `IsSuccess` | огляд |
+| N-10 | ОБОВ'ЯЗКОВО | Параметр і локальна змінна — camelCase, повне слово | пошук і читання без здогадок | `Qty`, `q` → `quantity` | IDE1006, огляд |
+| N-11 | РЕКОМЕНДОВАНО | Колекцію називають у множині | видно, що елементів багато | `itemList` → `items` | огляд |
+| N-12 | РЕКОМЕНДОВАНО | Параметр узагальненого типу — `T` або `TЩось` | відрізняється від звичайного типу | `Type` → `T` | CA1715 |
+| N-13 | ОБОВ'ЯЗКОВО | Тест називається `Метод_Ситуація_Результат` | з назви ясно, що зламалося | `Test1` → `Parse_BadInput_ReturnsFailure` | огляд |
+| N-14 | ОБОВ'ЯЗКОВО | Ім'я файлу збігається з ім'ям типу | тип знаходиться за іменем файлу | `Models.cs` → `VisitItem.cs` | SA1649 |
+| N-15 | РЕКОМЕНДОВАНО | Одиницю виміру пишуть в імені, якщо її не задає тип | не сплутати хвилини з годинами | `int length` → `int durationMinutes` або `TimeSpan duration` | огляд |
+| N-16 | ЗАБОРОНЕНО | Імена, наведені в таблиці антипатернів нижче | вони нічого не кажуть або брешуть | `data` → `appointments` | огляд |
+
+### Заборонені імена
+
+| Антипатерн | Погано | Добре |
+|---|---|---|
+| ім'я-затичка | `data`, `tmp`, `obj` | `appointments` |
+| транслітерація | `zapys`, `kilkist` | `appointment`, `quantity` |
+| угорська нотація | `strName`, `iCount` | `fullName`, `count` |
+| своє скорочення | `calcApptTot` | `TotalOf` |
+| «And» в імені | `SaveAndNotify` | `Place` і окремий `INotifier` |
+| порожній суфікс | `AppointmentManager`, `Helper` | `AppointmentService`, `VisitItemParser` |
+| числовий суфікс | `TotalOf2` | назва, що пояснює різницю |
+| ім'я, що бреше | `GetTotal`, який ще й зберігає | `TotalOf` без побічних дій |
+
+### Приклади «погано — добре»
+
+Пара 1. Ім'я методу й параметрів.
+
+```csharp
+// погано
+public decimal Calc(List<VisitItem> l, int t);
+
+// добре
+public decimal TotalOf(Appointment appointment);
+```
+`Calc` не каже, що рахується, а `l` і `t` неможливо знайти пошуком.
+
+Пара 2. Булева властивість.
+
+```csharp
+// погано
+public bool Flag { get; }
+if (result.Flag == true) { }
+
+// добре
+public bool IsSuccess { get; }
+if (result.IsSuccess) { }
+```
+`Flag` не пояснює, яка саме ознака, а порівняння з `true` зайве.
+
+Пара 3. Приватне поле.
+
+```csharp
+// погано
+private IAppointmentRepository rep;
+
+// добре
+private readonly IAppointmentRepository _repository;
+```
+`rep` легко сплутати з параметром і не знайти за словом repository.
+
+Пара 4. Константа.
+
+```csharp
+// погано
+private const int MAX_Q = 1000;
+
+// добре
+private const int MaxQuantity = 1000;
+```
+Скорочення `Q` читач мусить розшифровувати.
+
+Пара 5. Тест.
+
+```csharp
+// погано
+public void Test2() { }
+
+// добре
+public void AddItem_ConfirmedAppointment_ThrowsDomainRule() { }
+```
+Коли тест упаде в конвеєрі, з назви одразу видно причину.
+
+Пара 6. Колекція.
+
+```csharp
+// погано
+var visitList = repository.GetAll();
+
+// добре
+IReadOnlyList<Appointment> appointments = repository.GetAll();
+```
+Суфікс `List` дублює тип, а множина каже, що всередині.
+
+Пара 7. Інтерфейс.
+
+```csharp
+// погано
+public interface Notification { }
+
+// добре
+public interface INotifier { void Notify(string message); }
+```
+Без `I` незрозуміло, чи це клас із даними, чи контракт.
+
+Пара 8. Метод, що бреше.
+
+```csharp
+// погано: «отримати», але насправді змінює стан
+public decimal GetTotal(Appointment appointment) { appointment.Confirm(); return 0m; }
+
+// добре
+public decimal TotalOf(Appointment appointment);
+public void Confirm(int appointmentId);
+```
+Викликач не очікує, що запит суми підтвердить запис.
+
+Пара 9. Одиниця виміру.
+
+```csharp
+// погано
+int length = 30;
+
+// добре
+TimeSpan duration = TimeSpan.FromMinutes(30);
+```
+Тип сам несе одиницю виміру.
+
+Пара 10. Затичка замість назви.
+
+```csharp
+// погано
+var data = VisitItemParser.Parse(code, quantity, price);
+
+// добре
+var parsed = VisitItemParser.Parse(code, quantity, price);
+```
+`data` підходить до будь-чого, `parsed` каже, що це результат розбору.
