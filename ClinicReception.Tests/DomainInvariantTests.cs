@@ -60,6 +60,24 @@ public class DomainInvariantTests
         Assert.Equal("appointment.empty", error.Rule);
     }
 
+    /// <summary>Скасований запис вдруге не скасовується, першопричина збережена.</summary>
+    [Fact]
+    public void Cancel_Twice_ThrowsDomainRuleWithCause()
+    {
+        var repository = new InMemoryAppointmentRepository();
+        repository.Add(NewAppointment());
+        var service = new AppointmentService(
+            repository,
+            new RegularPricingPolicy(),
+            new TextWriterNotifier(TextWriter.Null));
+        service.Cancel(1, "пацієнт захворів");
+
+        var error = Assert.Throws<DomainRuleException>(() => service.Cancel(1, "ще раз"));
+
+        Assert.Equal("appointment.cancellable", error.Rule);
+        Assert.IsType<InvalidOperationException>(error.InnerException);
+    }
+
     private static Appointment NewAppointment() =>
         new(1, 1, "D-01", new DateTimeOffset(2026, 3, 12, 10, 0, 0, TimeSpan.Zero));
 }

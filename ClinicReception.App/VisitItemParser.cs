@@ -44,19 +44,6 @@ public static class VisitItemParser
     public static int CountValidQuantities(string[] rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        int count = 0;
-        foreach (string row in rows)
-        {
-            try
-            {
-                int.Parse(row, CultureInfo.InvariantCulture);
-                count++;
-            }
-            catch (FormatException)
-            {
-            }
-        }
-
-        return count;
+        return rows.Count(row => int.TryParse(row, CultureInfo.InvariantCulture, out _));
     }
 }

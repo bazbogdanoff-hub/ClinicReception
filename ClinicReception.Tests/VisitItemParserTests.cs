@@ -26,4 +26,13 @@ public class VisitItemParserTests
     {
         Assert.Equal(5.00m, VisitItemParser.Parse("SRV-1", "2", "2.50").Value!.Amount);
     }
+
+    /// <summary>Нечислові й завеликі значення не рахуються і не кидають винятків.</summary>
+    [Fact]
+    public void CountValidQuantities_MixedRows_CountsOnlyIntegers()
+    {
+        string[] rows = ["2", "дві", "99999999999", string.Empty, "7"];
+
+        Assert.Equal(2, VisitItemParser.CountValidQuantities(rows));
+    }
 }

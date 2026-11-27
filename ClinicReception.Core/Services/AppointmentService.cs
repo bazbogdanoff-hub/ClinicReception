@@ -84,39 +84,35 @@ public sealed class AppointmentService
         appointment.Confirm();
     }
 
-    /// <summary>Читає запис зі сховища.</summary>
+    /// <summary>Читає запис зі сховища. Збої сховища не перехоплює: тут їм нема чим допомогти.</summary>
     /// <param name="appointmentId">Номер запису.</param>
-    /// <returns>Запис або null.</returns>
-    public Appointment? Load(int appointmentId)
-    {
-        try
-        {
-            return _repository.GetById(appointmentId);
-        }
-        catch (Exception)
-        {
-        }
-
-        return null;
-    }
+    /// <returns>Запис або null, якщо такого номера немає.</returns>
+    public Appointment? Load(int appointmentId) => _repository.GetById(appointmentId);
 
     /// <summary>Скасовує запис.</summary>
     /// <param name="appointmentId">Номер запису.</param>
     /// <param name="reason">Причина скасування.</param>
+    /// <exception cref="DomainRuleException">Запису немає або його не можна скасувати.</exception>
     public void Cancel(int appointmentId, string reason)
     {
+        Appointment appointment = Find(appointmentId);
         try
         {
-            Appointment appointment = Find(appointmentId);
             appointment.Cancel(DateTimeOffset.Now);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new DomainRuleException("appointment.cancellable", ex.Message, ex);
+        }
+
+        try
+        {
             _notifier.Notify($"Запис {appointmentId} скасовано: {reason}");
         }
-        catch (Exception ex)
+        catch (IOException ex)
         {
-            Console.WriteLine("Щось пішло не так");
-#pragma warning disable CA2200 // антипатерн "до", виправляється наступним комітом
-            throw ex;
-#pragma warning restore CA2200
+            ex.Data["AppointmentId"] = appointmentId;
+            throw;
         }
     }
 
