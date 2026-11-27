@@ -51,6 +51,7 @@ public class Visit
     /// <returns>Знайдений запис або <c>null</c>.</returns>
     public static Visit? FindById(List<Visit> visits, string visitId)
     {
+        ArgumentNullException.ThrowIfNull(visits);
         for (int i = 0; i < visits.Count; i++)
         {
             if (visits[i].Id == visitId)
@@ -144,8 +145,7 @@ public class Visit
     /// <returns><c>true</c>, якщо запис коректний.</returns>
     public bool IsValid()
     {
-        return Id != null
-            && Id != string.Empty
+        return !string.IsNullOrEmpty(Id)
             && PatientName != null
             && PatientName.Length > MinPatientNameLength
             && _lines.Count > 0

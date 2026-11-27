@@ -12,7 +12,7 @@ internal static class BillingGuards
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(visitId);
         ArgumentException.ThrowIfNullOrWhiteSpace(patientName);
         ArgumentException.ThrowIfNullOrWhiteSpace(patientEmail);
-        if (!patientEmail.Contains('@'))
+        if (!patientEmail.Contains('@', StringComparison.Ordinal))
         {
             throw new ArgumentException("Пошта має містити символ @.", nameof(patientEmail));
         }
