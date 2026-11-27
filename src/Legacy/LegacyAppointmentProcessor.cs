@@ -26,6 +26,9 @@ public class LegacyAppointmentProcessor
     private decimal _tmpSum;
     private decimal _tmpDiscount;
     private readonly List<string> _log = new();
+    private readonly DiscountPolicy _discounts = new();
+    private readonly ShippingPolicy _shipping = new();
+    private readonly ReportBuilder _report = new();
 
     public string Handle(int appointmentId, int patientId,
         string patientName, string? patientMail,
@@ -41,25 +44,13 @@ public class LegacyAppointmentProcessor
         _log.Add("ok " + appointmentId);
 
         _tmpSum = Subtotal(items);
-        _tmpDiscount = DiscountOf(_tmpSum, patientKind, patientDone);
-        decimal ship = ShippingOf(_tmpSum - _tmpDiscount);
+        _tmpDiscount = _discounts.For(_tmpSum, patientKind, patientDone);
+        decimal ship = _shipping.For(_tmpSum - _tmpDiscount);
         decimal total = _tmpSum - _tmpDiscount + ship;
 
-        string txt = "Документ #" + appointmentId + "\n";
-        txt += "Клієнт: " + patientName + "\n";
-        for (int i = 0; i < items.Count; i++)
-        {
-            txt += items[i].Code + " x" + items[i].Qty + " = " +
-                (items[i].Qty * items[i].Price)
-                .ToString("0.00") + " " + currency + "\n";
-        }
+        string txt = _report.Build(appointmentId, patientName, items, currency,
+            _tmpDiscount, ship, total);
 
-        txt += "Знижка: " + _tmpDiscount.ToString("0.00") +
-            " " + currency + "\n";
-        txt += "Доставка: " + ship.ToString("0.00") +
-            " " + currency + "\n";
-        txt += "Разом: " + total.ToString("0.00") +
-            " " + currency + "\n";
         if (sendMail)
         {
             _log.Add("mail -> " + patientMail);
@@ -75,24 +66,12 @@ public class LegacyAppointmentProcessor
         return sum;
     }
 
-    private static decimal DiscountOf(decimal subtotal, PatientKind kind, int done)
-    {
-        decimal rate = 0m;
-        if (kind == PatientKind.Vip) rate = PricingRules.VipRate;
-        else if (kind == PatientKind.Staff) rate = PricingRules.StaffRate;
-        else if (done > PricingRules.LoyalVisits) rate = PricingRules.LoyalRate;
-        return Math.Min(subtotal * rate, PricingRules.MaxDiscount);
-    }
-
-    private static decimal ShippingOf(decimal payable) =>
-        payable < PricingRules.FreeShippingFrom ? PricingRules.ShippingCost : 0m;
-
     public decimal Preview(PatientKind patientKind, int patientDone,
         List<VisitLine> items)
     {
         decimal subtotal = Subtotal(items);
-        decimal payable = subtotal - DiscountOf(subtotal, patientKind, patientDone);
-        return payable + ShippingOf(payable);
+        decimal payable = subtotal - _discounts.For(subtotal, patientKind, patientDone);
+        return payable + _shipping.For(payable);
     }
 
     public string DescribeClient(Patient c)
