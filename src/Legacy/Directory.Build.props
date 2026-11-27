@@ -1,0 +1,7 @@
+<Project>
+  <!-- Успадкований модуль переноситься без змін, тому суворі аналізатори кореня тут вимкнені. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+</Project>
