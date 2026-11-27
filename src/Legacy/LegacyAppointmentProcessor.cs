@@ -54,8 +54,7 @@ public class LegacyAppointmentProcessor
         decimal ship = _shipping.For(subtotal - discount);
         decimal total = subtotal - discount + ship;
 
-        string txt = _report.Build(request.AppointmentId, patient.Name, items, request.Currency,
-            discount, ship, total);
+        string txt = _report.Build(request, discount, ship, total);
 
         if (request.SendMail)
         {

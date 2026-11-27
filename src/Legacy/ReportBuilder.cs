@@ -4,13 +4,14 @@ namespace ClinicReception.Legacy;
 
 public sealed class ReportBuilder
 {
-    public string Build(int appointmentId, string patientName, List<VisitLine> items,
-        string currency, decimal discount, decimal shipping, decimal total)
+    public string Build(AppointmentRequest request, decimal discount, decimal shipping,
+        decimal total)
     {
+        var currency = request.Currency;
         var text = new StringBuilder();
-        text.Append("Документ #").Append(appointmentId).Append('\n');
-        text.Append("Клієнт: ").Append(patientName).Append('\n');
-        foreach (var it in items)
+        text.Append("Документ #").Append(request.AppointmentId).Append('\n');
+        text.Append("Клієнт: ").Append(request.Patient.Name).Append('\n');
+        foreach (var it in request.Items!)
         {
             text.Append(it.Code).Append(" x").Append(it.Qty).Append(" = ")
                 .Append((it.Qty * it.Price).ToString("0.00"))
