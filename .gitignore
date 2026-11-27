@@ -485,3 +485,7 @@ $RECYCLE.BIN/
 # власні винятки проєкту
 *.user
 data/*.local.json
+
+# Результати запусків тестів і покриття
+TestResults/
+coverage/
