@@ -80,7 +80,9 @@ public sealed class AppointmentService
 
     /// <summary>Підтверджує призначений запис із позиціями.</summary>
     /// <param name="appointmentId">Номер запису.</param>
-    /// <exception cref="DomainRuleException">Запису немає або його не можна підтвердити.</exception>
+    /// <exception cref="DomainRuleException">
+    /// Запису немає або його не можна підтвердити.
+    /// </exception>
     public void Confirm(int appointmentId)
     {
         using var scope = BeginAppointmentScope(appointmentId);
@@ -103,7 +105,9 @@ public sealed class AppointmentService
         _logger.LogInformation("Запис підтверджено");
     }
 
-    /// <summary>Читає запис зі сховища. Збої сховища не перехоплює: тут їм нема чим допомогти.</summary>
+    /// <summary>
+    /// Читає запис зі сховища. Збої сховища не перехоплює: тут їм нема чим допомогти.
+    /// </summary>
     /// <param name="appointmentId">Номер запису.</param>
     /// <returns>Запис або null, якщо такого номера немає.</returns>
     public Appointment? Load(int appointmentId) => _repository.GetById(appointmentId);

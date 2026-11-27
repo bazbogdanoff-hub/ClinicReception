@@ -68,7 +68,11 @@ try
         pricing,
         notifier,
         loggerFactory.CreateLogger<AppointmentService>());
-    var appointment = new Appointment(1, 1, "D-01", new DateTimeOffset(2026, 3, 12, 10, 0, 0, TimeSpan.Zero));
+    var appointment = new Appointment(
+        1,
+        1,
+        "D-01",
+        new DateTimeOffset(2026, 3, 12, 10, 0, 0, TimeSpan.Zero));
     appointment.AddItem(new VisitItem("SRV-1", 2, 250m));
     service.Place(appointment);
     Audit(audit, log, "place", appointment.Id);
