@@ -40,31 +40,9 @@ public class LegacyAppointmentProcessor
 
         _log.Add("ok " + appointmentId);
 
-        _tmpSum = 0m;
-        for (int i = 0; i < items.Count; i++)
-        {
-            _tmpSum += items[i].Qty * items[i].Price;
-        }
-
-        _tmpDiscount = 0m;
-        if (patientKind == PatientKind.Vip)
-        {
-            _tmpDiscount = _tmpSum * PricingRules.VipRate;
-            if (_tmpDiscount > PricingRules.MaxDiscount) _tmpDiscount = PricingRules.MaxDiscount;
-        }
-        else if (patientKind == PatientKind.Staff)
-        {
-            _tmpDiscount = _tmpSum * PricingRules.StaffRate;
-            if (_tmpDiscount > PricingRules.MaxDiscount) _tmpDiscount = PricingRules.MaxDiscount;
-        }
-        else if (patientDone > PricingRules.LoyalVisits)
-        {
-            _tmpDiscount = _tmpSum * PricingRules.LoyalRate;
-            if (_tmpDiscount > PricingRules.MaxDiscount) _tmpDiscount = PricingRules.MaxDiscount;
-        }
-
-        decimal ship = 0m;
-        if (_tmpSum - _tmpDiscount < PricingRules.FreeShippingFrom) ship = PricingRules.ShippingCost;
+        _tmpSum = Subtotal(items);
+        _tmpDiscount = DiscountOf(_tmpSum, patientKind, patientDone);
+        decimal ship = ShippingOf(_tmpSum - _tmpDiscount);
         decimal total = _tmpSum - _tmpDiscount + ship;
 
         string txt = "Документ #" + appointmentId + "\n";
@@ -89,6 +67,25 @@ public class LegacyAppointmentProcessor
 
         return txt;
     }
+
+    private static decimal Subtotal(List<VisitLine> items)
+    {
+        decimal sum = 0m;
+        foreach (var it in items) sum += it.Qty * it.Price;
+        return sum;
+    }
+
+    private static decimal DiscountOf(decimal subtotal, PatientKind kind, int done)
+    {
+        decimal rate = 0m;
+        if (kind == PatientKind.Vip) rate = PricingRules.VipRate;
+        else if (kind == PatientKind.Staff) rate = PricingRules.StaffRate;
+        else if (done > PricingRules.LoyalVisits) rate = PricingRules.LoyalRate;
+        return Math.Min(subtotal * rate, PricingRules.MaxDiscount);
+    }
+
+    private static decimal ShippingOf(decimal payable) =>
+        payable < PricingRules.FreeShippingFrom ? PricingRules.ShippingCost : 0m;
 
     public decimal Preview(PatientKind patientKind, int patientDone,
         List<VisitLine> items)
