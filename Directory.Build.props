@@ -12,5 +12,7 @@
     <VersionPrefix>0.8.0</VersionPrefix>
     <Authors>Базь Богдан</Authors>
     <Product>ClinicReception</Product>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>
 </Project>

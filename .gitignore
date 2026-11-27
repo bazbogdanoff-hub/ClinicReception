@@ -489,3 +489,8 @@ data/*.local.json
 # Результати запусків тестів і покриття
 TestResults/
 coverage/
+
+# Локальні налаштування та секрети
+appsettings.Local.json
+**/*.secrets.json
+.env*
