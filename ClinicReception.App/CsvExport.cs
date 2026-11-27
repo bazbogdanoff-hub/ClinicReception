@@ -8,8 +8,7 @@ public static class CsvExport
     /// <param name="csv">Вміст звіту.</param>
     public static void Save(string path, string csv)
     {
-        var writer = new StreamWriter(path);
+        using var writer = new StreamWriter(path);
         writer.Write(csv);
-        writer.Close();
     }
 }

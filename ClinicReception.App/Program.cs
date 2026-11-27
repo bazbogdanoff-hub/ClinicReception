@@ -27,6 +27,8 @@ ILogger log = loggerFactory.CreateLogger("ClinicReception.App");
 
 try
 {
+    using FileAuditLog? audit = OpenAudit("audit.log", log);
+
     var visit = new Visit("A-1001", "Іваненко");
     visit.AddItem("SRV-1", 3, 250m);
     visit.AddItem("SRV-2", 12, 90m);
@@ -69,10 +71,19 @@ try
     var appointment = new Appointment(1, 1, "D-01", new DateTimeOffset(2026, 3, 12, 10, 0, 0, TimeSpan.Zero));
     appointment.AddItem(new VisitItem("SRV-1", 2, 250m));
     service.Place(appointment);
+    Audit(audit, log, "place", appointment.Id);
     Console.WriteLine($"Сума: {service.TotalOf(appointment):0.00}");
     string csv = AppointmentCsvReport.BuildCsv(repository.GetAll(), service.TotalOf);
     Console.Write(csv);
-    CsvExport.Save("appointments.csv", csv);
+    try
+    {
+        CsvExport.Save("appointments.csv", csv);
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+        Console.WriteLine("Не вдалося зберегти CSV");
+        log.LogError(ex, "Не збережено {Path}", "appointments.csv");
+    }
 
     Console.WriteLine($"Додавання позиції до запису {appointment.Id} (порожній ввід коду — вихід)");
     while (true)
@@ -98,6 +109,7 @@ try
         }
 
         service.AddItem(appointment.Id, parsed.Value!);
+        Audit(audit, log, "add-item", appointment.Id);
         Console.WriteLine($"Додано. Сума: {service.TotalOf(appointment):0.00}");
         break;
     }
@@ -115,4 +127,38 @@ catch (Exception ex)
     Console.Error.WriteLine("Внутрішня помилка");
     log.LogCritical(ex, "Непередбачений збій");
     return 2;
+}
+
+// Збої середовища (docs/errors.md, рядки 7-9): повідомити, залогувати, працювати далі.
+static FileAuditLog? OpenAudit(string path, ILogger log)
+{
+    try
+    {
+        return new FileAuditLog(path);
+    }
+    catch (IOException ex)
+    {
+        Console.WriteLine("Журнал аудиту недоступний");
+        log.LogError(ex, "Не відкрито журнал {Path}", path);
+    }
+    catch (UnauthorizedAccessException ex)
+    {
+        Console.WriteLine("Немає прав на запис журналу");
+        log.LogError(ex, "Немає доступу до {Path}", path);
+    }
+
+    return null;
+}
+
+static void Audit(FileAuditLog? audit, ILogger log, string operation, int documentId)
+{
+    try
+    {
+        audit?.Write(operation, documentId);
+    }
+    catch (IOException ex)
+    {
+        Console.WriteLine("Не вдалося записати аудит");
+        log.LogError(ex, "Збій аудиту {Operation}, {AppointmentId}", operation, documentId);
+    }
 }
