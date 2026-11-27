@@ -70,7 +70,9 @@ try
     appointment.AddItem(new VisitItem("SRV-1", 2, 250m));
     service.Place(appointment);
     Console.WriteLine($"Сума: {service.TotalOf(appointment):0.00}");
-    Console.Write(AppointmentCsvReport.BuildCsv(repository.GetAll(), service.TotalOf));
+    string csv = AppointmentCsvReport.BuildCsv(repository.GetAll(), service.TotalOf);
+    Console.Write(csv);
+    CsvExport.Save("appointments.csv", csv);
 
     Console.WriteLine($"Додавання позиції до запису {appointment.Id} (порожній ввід коду — вихід)");
     while (true)
