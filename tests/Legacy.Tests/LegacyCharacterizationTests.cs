@@ -135,6 +135,6 @@ public class LegacyCharacterizationTests
         var years = DateTime.Now.Year - 2020;
         var expected = "ІВАН [VIP] [ЛОЯЛЬНИЙ] <ivan@mail.com> стаж " + years;
 
-        Assert.Equal(expected, new LegacyAppointmentProcessor().DescribeClient(patient));
+        Assert.Equal(expected, patient.Describe());
     }
 }
