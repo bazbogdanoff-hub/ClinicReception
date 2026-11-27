@@ -10,8 +10,20 @@ using ClinicReception.Core.Notifications;
 using ClinicReception.Core.Pricing;
 using ClinicReception.Core.Reporting;
 using ClinicReception.Core.Services;
+using Microsoft.Extensions.Logging;
 
 Console.OutputEncoding = Encoding.UTF8;
+
+using var loggerFactory = LoggerFactory.Create(builder =>
+{
+    builder.AddSimpleConsole(options =>
+    {
+        options.TimestampFormat = "HH:mm:ss ";
+        options.IncludeScopes = true;
+    });
+    builder.SetMinimumLevel(LogLevel.Debug);
+});
+ILogger log = loggerFactory.CreateLogger("ClinicReception.App");
 
 try
 {
@@ -49,7 +61,11 @@ try
     };
     IPricingPolicy pricing = policies.GetValueOrDefault("regular", new RegularPricingPolicy());
     INotifier notifier = new TextWriterNotifier(Console.Out);
-    var service = new AppointmentService(repository, pricing, notifier);
+    var service = new AppointmentService(
+        repository,
+        pricing,
+        notifier,
+        loggerFactory.CreateLogger<AppointmentService>());
     var appointment = new Appointment(1, 1, "D-01", new DateTimeOffset(2026, 3, 12, 10, 0, 0, TimeSpan.Zero));
     appointment.AddItem(new VisitItem("SRV-1", 2, 250m));
     service.Place(appointment);
@@ -74,6 +90,7 @@ try
         var parsed = VisitItemParser.Parse(code, quantity, price);
         if (!parsed.IsSuccess)
         {
+            log.LogWarning("Відхилено ввід позиції: {Reason}", parsed.Error);
             Console.WriteLine($"Помилка вводу: {parsed.Error}");
             continue;
         }
@@ -87,12 +104,13 @@ try
 }
 catch (DomainRuleException ex)
 {
-    Console.Error.WriteLine($"Правило {ex.Rule}: {ex.Message}");
+    log.LogWarning("Правило {Rule}: {Message}", ex.Rule, ex.Message);
     return 1;
 }
 catch (Exception ex)
 {
     // Єдине широке перехоплення в застосунку: верхній рівень.
-    Console.Error.WriteLine($"Внутрішня помилка{Environment.NewLine}{ex}");
+    Console.Error.WriteLine("Внутрішня помилка");
+    log.LogCritical(ex, "Непередбачений збій");
     return 2;
 }

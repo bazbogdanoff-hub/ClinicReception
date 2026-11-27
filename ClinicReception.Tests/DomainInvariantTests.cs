@@ -4,6 +4,7 @@ using ClinicReception.Core.Errors;
 using ClinicReception.Core.Notifications;
 using ClinicReception.Core.Pricing;
 using ClinicReception.Core.Services;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ClinicReception.Tests;
 
@@ -37,7 +38,8 @@ public class DomainInvariantTests
         var service = new AppointmentService(
             new InMemoryAppointmentRepository(),
             new DiscountPricingPolicy(0.10m),
-            new TextWriterNotifier(TextWriter.Null));
+            new TextWriterNotifier(TextWriter.Null),
+            NullLogger<AppointmentService>.Instance);
         Appointment appointment = NewAppointment();
         appointment.AddItem(new VisitItem("SRV-1", 2, 100m));
 
@@ -53,7 +55,8 @@ public class DomainInvariantTests
         var service = new AppointmentService(
             repository,
             new RegularPricingPolicy(),
-            new TextWriterNotifier(TextWriter.Null));
+            new TextWriterNotifier(TextWriter.Null),
+            NullLogger<AppointmentService>.Instance);
 
         var error = Assert.Throws<DomainRuleException>(() => service.Confirm(1));
 
@@ -69,7 +72,8 @@ public class DomainInvariantTests
         var service = new AppointmentService(
             repository,
             new RegularPricingPolicy(),
-            new TextWriterNotifier(TextWriter.Null));
+            new TextWriterNotifier(TextWriter.Null),
+            NullLogger<AppointmentService>.Instance);
         service.Cancel(1, "пацієнт захворів");
 
         var error = Assert.Throws<DomainRuleException>(() => service.Cancel(1, "ще раз"));

@@ -1,6 +1,7 @@
 using ClinicReception.Core.Abstractions;
 using ClinicReception.Core.Domain;
 using ClinicReception.Core.Errors;
+using Microsoft.Extensions.Logging;
 
 namespace ClinicReception.Core.Services;
 
@@ -17,21 +18,27 @@ public sealed class AppointmentService
 
     private readonly INotifier _notifier;
 
+    private readonly ILogger<AppointmentService> _logger;
+
     /// <summary>Створює сервіс із переданими залежностями.</summary>
     /// <param name="repository">Сховище записів.</param>
     /// <param name="pricing">Правило ціноутворення.</param>
     /// <param name="notifier">Сповіщення про новий запис.</param>
+    /// <param name="logger">Журнал подій сервісу.</param>
     public AppointmentService(
         IAppointmentRepository repository,
         IPricingPolicy pricing,
-        INotifier notifier)
+        INotifier notifier,
+        ILogger<AppointmentService> logger)
     {
         ArgumentNullException.ThrowIfNull(repository);
         ArgumentNullException.ThrowIfNull(pricing);
         ArgumentNullException.ThrowIfNull(notifier);
+        ArgumentNullException.ThrowIfNull(logger);
         _repository = repository;
         _pricing = pricing;
         _notifier = notifier;
+        _logger = logger;
     }
 
     /// <summary>Зберігає новий запис і сповіщає про нього.</summary>
@@ -39,7 +46,12 @@ public sealed class AppointmentService
     public void Place(Appointment appointment)
     {
         ArgumentNullException.ThrowIfNull(appointment);
+        using var scope = BeginAppointmentScope(appointment.Id);
         _repository.Add(appointment);
+        _logger.LogInformation(
+            "Запис збережено, лікар {DoctorCode}, позицій {ItemCount}",
+            appointment.DoctorCode,
+            appointment.Items.Count);
         _notifier.Notify($"Запис {appointment.Id}: {TotalOf(appointment):0.00}");
     }
 
@@ -50,6 +62,7 @@ public sealed class AppointmentService
     public void AddItem(int appointmentId, VisitItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
+        using var scope = BeginAppointmentScope(appointmentId);
         Appointment appointment = Find(appointmentId);
         if (appointment.Status != VisitStatus.Scheduled)
         {
@@ -59,6 +72,10 @@ public sealed class AppointmentService
         }
 
         appointment.AddItem(item);
+        _logger.LogInformation(
+            "Додано позицію {ServiceCode}, кількість {Quantity}",
+            item.ServiceCode,
+            item.Quantity);
     }
 
     /// <summary>Підтверджує призначений запис із позиціями.</summary>
@@ -66,6 +83,7 @@ public sealed class AppointmentService
     /// <exception cref="DomainRuleException">Запису немає або його не можна підтвердити.</exception>
     public void Confirm(int appointmentId)
     {
+        using var scope = BeginAppointmentScope(appointmentId);
         Appointment appointment = Find(appointmentId);
         if (appointment.Status != VisitStatus.Scheduled)
         {
@@ -82,6 +100,7 @@ public sealed class AppointmentService
         }
 
         appointment.Confirm();
+        _logger.LogInformation("Запис підтверджено");
     }
 
     /// <summary>Читає запис зі сховища. Збої сховища не перехоплює: тут їм нема чим допомогти.</summary>
@@ -95,23 +114,27 @@ public sealed class AppointmentService
     /// <exception cref="DomainRuleException">Запису немає або його не можна скасувати.</exception>
     public void Cancel(int appointmentId, string reason)
     {
+        using var scope = BeginAppointmentScope(appointmentId);
         Appointment appointment = Find(appointmentId);
+        _logger.LogDebug("Скасування зі стану {Status}", appointment.Status);
         try
         {
             appointment.Cancel(DateTimeOffset.Now);
         }
         catch (InvalidOperationException ex)
         {
+            _logger.LogWarning("Скасування відхилено: стан {Status}", appointment.Status);
             throw new DomainRuleException("appointment.cancellable", ex.Message, ex);
         }
 
+        _logger.LogInformation("Запис скасовано, причина: {Reason}", reason);
         try
         {
             _notifier.Notify($"Запис {appointmentId} скасовано: {reason}");
         }
         catch (IOException ex)
         {
-            ex.Data["AppointmentId"] = appointmentId;
+            _logger.LogError(ex, "Збій сповіщення, запис {AppointmentId}", appointmentId);
             throw;
         }
     }
@@ -123,8 +146,12 @@ public sealed class AppointmentService
     {
         ArgumentNullException.ThrowIfNull(appointment);
         decimal total = appointment.Items.Sum(_pricing.PriceOf);
+        _logger.LogDebug("Сума позицій {Total}, запис {AppointmentId}", total, appointment.Id);
         return total > BulkThreshold ? total - BulkDiscount : total;
     }
+
+    private IDisposable? BeginAppointmentScope(int appointmentId) =>
+        _logger.BeginScope("Appointment:{AppointmentId}", appointmentId);
 
     private Appointment Find(int appointmentId) =>
         _repository.GetById(appointmentId)

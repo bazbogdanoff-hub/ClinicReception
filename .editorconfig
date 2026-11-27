@@ -61,6 +61,10 @@ dotnet_diagnostic.SA1642.severity = none
 # кома в кінці багаторядкового ініціалізатора необов’язкова
 dotnet_diagnostic.SA1413.severity = none
 
+# ЛР5 вимагає звичайні виклики LogInformation тощо; делегати LoggerMessage тут зайві
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
 # правила, які лишаємо суворими
 dotnet_diagnostic.SA1028.severity = warning
 dotnet_diagnostic.SA1201.severity = warning
