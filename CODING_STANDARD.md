@@ -503,3 +503,112 @@ bool isConfirmedInTime = Status == VisitStatus.Confirmed && now < ScheduledAt;
 if (Status != VisitStatus.Scheduled && !isConfirmedInTime)
 ```
 Проміжна назва пояснює зміст половини умови.
+
+## 6. Машинна частина: `.editorconfig` і аналізатори
+
+| ID | Рівень | Правило | Чому | Порушення → дотримання | Перевірка |
+|---|---|---|---|---|---|
+| A-01 | ОБОВ'ЯЗКОВО | Перед комітом проходять `dotnet format --verify-no-changes` і `dotnet build -warnaserror` | помилка знаходиться за секунди, а не на огляді | коміт навмання → спершу обидві команди | конвеєр CI |
+| A-02 | ЗАБОРОНЕНО | `#pragma warning disable` у тілі коду | придушення не видно в стандарті | `#pragma` → `.editorconfig` з поясненням або `SuppressMessage` із `Justification` | `git grep`, огляд |
+| A-03 | ОБОВ'ЯЗКОВО | `main` приймає зміни лише з зеленим конвеєром | `main` завжди робоча | злиття з червоним → спершу виправити | GitHub Actions |
+
+### 6.1. Правила `.editorconfig`
+
+| Ключ | Значення | Що контролює |
+|---|---|---|
+| `indent_style` | `space` | відступ пробілами (F-01) |
+| `indent_size` | `4` | чотири пробіли на рівень (F-01) |
+| `insert_final_newline` | `true` | порожній рядок у кінці файлу (F-06) |
+| `trim_trailing_whitespace` | `true` | без пробілів у кінці рядка (F-06) |
+| `charset` | `utf-8` | кодування файлів (F-13) |
+| `csharp_new_line_before_open_brace` | `all` | дужки Allman (F-03) |
+| `csharp_prefer_braces` | `true:error` | дужки навіть для одного оператора (F-04) |
+| `csharp_style_namespace_declarations` | `file_scoped:error` | простір імен файлового рівня (F-07) |
+| `dotnet_sort_system_directives_first` | `true` | `System` на початку `using` (F-08) |
+| `dotnet_diagnostic.IDE0005.severity` | `error` | без невживаних `using` (F-08) |
+| `dotnet_diagnostic.SA1402.severity` | `error` | один тип на файл (F-09) |
+| `dotnet_diagnostic.SA1649.severity` | `error` | ім'я файлу дорівнює імені типу (N-14) |
+| `dotnet_diagnostic.SA1124.severity` | `error` | без `#region` (F-12) |
+| `dotnet_diagnostic.CS1591.severity` | `error` | документація публічних членів (C-03) |
+| `dotnet_naming_rule.priv_underscore` | `_camelCase`, `error` | приватні поля (N-04) |
+| `dotnet_naming_rule.constants_pascal` | PascalCase, `error` | константи (N-05) |
+| `dotnet_naming_rule.types_pascal` | PascalCase, `error` | типи, методи, властивості (N-02) |
+| `dotnet_naming_rule.locals_camel` | camelCase, `error` | параметри й змінні (N-10) |
+| `dotnet_diagnostic.CA1715.severity` | `error` | інтерфейси з `I` (N-03) |
+| `dotnet_style_readonly_field` | `true:error` | незмінні поля `readonly` (D-07) |
+| `csharp_style_var_when_type_is_apparent` | `true:suggestion` | `var`, коли тип видно (D-03) |
+| `dotnet_diagnostic.CA1051.severity` | `error` | без відкритих полів (D-12) |
+| `dotnet_diagnostic.CA1305.severity` | `error` | явна культура (D-19) |
+| `dotnet_diagnostic.CA1062.severity` | `error` | перевірка аргументів (S-02) |
+| `dotnet_diagnostic.CA2200.severity` | `error` | не губити стек під час `throw` (S-11) |
+| `dotnet_diagnostic.CA1502.severity` | `error` | складність методу не більше 12 (S-13) |
+| `dotnet_diagnostic.SA1516.severity` | `suggestion` | порожні рядки між членами (F-05) |
+| `dotnet_diagnostic.SA1201.severity` | `suggestion` | порядок членів (F-10) |
+
+### 6.2. `Directory.Build.props`
+
+| Властивість | Для чого |
+|---|---|
+| `Nullable` | компілятор стежить за можливими `null` |
+| `TreatWarningsAsErrors` | попередження зупиняє збірку |
+| `EnforceCodeStyleInBuild` | правила стилю перевіряються під час збірки |
+| `AnalysisMode` | увімкнено рекомендований набір аналізаторів .NET |
+| `AnalysisLevel` | зафіксовано версію правил, щоб новий SDK не ламав збірку несподівано |
+| `GenerateDocumentationFile` | без нього не перевіряється CS1591 |
+| `LangVersion` | остання версія мови, підтримана SDK |
+| `AdditionalFiles` | передає аналізатору поріг складності з `CodeMetricsConfig.txt` |
+
+Також підключено пакет StyleCop.Analyzers. Дві перевірки перед комітом:
+
+```
+dotnet format --verify-no-changes
+dotnet build -warnaserror
+```
+
+### 6.3. Придушені правила
+
+| Правило | Обґрунтування |
+|---|---|
+| SA1633 | заголовок з ліцензією в навчальному проєкті не потрібен |
+| SA1101 | префікс `this.` суперечить конвенції .NET і правилу N-04 |
+| SA1200 | `using` поза простором імен — стандарт шаблонів .NET |
+| SA1309 | стандарт якраз вимагає `_` перед приватним полем |
+| SA1623, SA1642 | документація українською, а правила вимагають англійські «Gets», «Initializes» |
+| SA1413 | кома в кінці ініціалізатора ні на що не впливає |
+| CA1848, CA1873 | делегати `LoggerMessage` зайві для навчального журналу |
+| CA1000 (`Result<T>`) | атрибут `SuppressMessage` з поясненням: `Ok` і `Fail` — фабрики |
+| CA1707 (тести) | імена тестів містять підкреслення за правилом N-13 |
+
+### 6.4. Доказ, що механізм працює
+
+У бібліотеку тимчасово додано клас із відкритим полем і `if` без дужок:
+
+```csharp
+public int total;
+
+public void Reset()
+{
+    if (total > 0)
+        total = 0;
+}
+```
+
+Збірка зупинилася:
+
+```
+CA1051 Violation.cs(7): Do not declare visible instance fields
+SA1401 Violation.cs(7): Field should be private
+SA1307 Violation.cs(7): Field 'total' should begin with upper-case letter
+IDE0011 Violation.cs(12): Add braces to 'if' statement
+SA1503 Violation.cs(13): Braces should not be omitted
+```
+
+Після видалення класу:
+
+```
+0 Warning(s)
+0 Error(s)
+```
+
+Під час переходу на нові рівні машина знайшла одне справжнє порушення: поле `Visit._lines` не
+було `readonly` (D-07). Тест довжини рядка знайшов ще п'ять довгих рядків. Усе виправлено.
