@@ -1,0 +1,7 @@
+<Project>
+  <!-- Тести успадкованого модуля: без суворих аналізаторів кореня. -->
+  <PropertyGroup>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+</Project>
