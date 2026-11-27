@@ -24,6 +24,9 @@ public static class PricingRules
     /// <summary>Ставка середньої знижки за обсягом.</summary>
     public const decimal MediumOrderRate = 0.05m;
 
+    /// <summary>Більше цього за великий чек не скидаємо.</summary>
+    public const decimal MaxVolumeDiscount = 800m;
+
     /// <summary>Ставка знижки для запису на неділю.</summary>
     public const decimal WeekendRate = 0.02m;
 

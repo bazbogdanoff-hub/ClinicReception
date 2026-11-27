@@ -42,7 +42,13 @@ public static class VisitTotalCalculator
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
         if (amount > PricingRules.LargeOrderFrom)
         {
-            return amount * PricingRules.LargeOrderRate;
+            decimal discount = amount * PricingRules.LargeOrderRate;
+            if (discount > PricingRules.MaxVolumeDiscount)
+            {
+                discount = PricingRules.MaxVolumeDiscount;
+            }
+
+            return discount;
         }
 
         if (amount > PricingRules.MediumOrderFrom)
