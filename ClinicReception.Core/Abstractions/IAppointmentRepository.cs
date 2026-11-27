@@ -11,8 +11,8 @@ public interface IAppointmentRepository
 
     /// <summary>Повертає запис за номером.</summary>
     /// <param name="id">Номер запису.</param>
-    /// <returns>Знайдений запис.</returns>
-    Appointment GetById(int id);
+    /// <returns>Знайдений запис або null, якщо такого номера немає.</returns>
+    Appointment? GetById(int id);
 
     /// <summary>Повертає всі записи.</summary>
     /// <returns>Копія списку записів.</returns>

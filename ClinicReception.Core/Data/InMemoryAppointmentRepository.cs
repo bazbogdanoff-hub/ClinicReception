@@ -19,7 +19,7 @@ public sealed class InMemoryAppointmentRepository : IAppointmentRepository
     }
 
     /// <inheritdoc />
-    public Appointment GetById(int id) => _appointments[id];
+    public Appointment? GetById(int id) => _appointments.GetValueOrDefault(id);
 
     /// <inheritdoc />
     public IReadOnlyList<Appointment> GetAll() => _appointments.Values.ToList();

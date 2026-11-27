@@ -1,6 +1,6 @@
-using System.Globalization;
 using ClinicReception.Core.Abstractions;
 using ClinicReception.Core.Domain;
+using ClinicReception.Core.Errors;
 
 namespace ClinicReception.Core.Services;
 
@@ -43,17 +43,25 @@ public sealed class AppointmentService
         _notifier.Notify($"Запис {appointment.Id}: {TotalOf(appointment):0.00}");
     }
 
-    /// <summary>Додає позицію з рядків вводу (без барикади).</summary>
+    /// <summary>Додає готову позицію до призначеного запису.</summary>
     /// <param name="appointmentId">Номер запису.</param>
-    /// <param name="serviceCode">Код послуги.</param>
-    /// <param name="quantity">Кількість рядком.</param>
-    /// <param name="price">Ціна рядком.</param>
-    public void AddItem(int appointmentId, string serviceCode, string quantity, string price)
+    /// <param name="item">Перевірена позиція.</param>
+    /// <exception cref="DomainRuleException">Запису немає або його вже не редагують.</exception>
+    public void AddItem(int appointmentId, VisitItem item)
     {
-        Appointment appointment = _repository.GetById(appointmentId);
-        int parsedQuantity = int.Parse(quantity, CultureInfo.CurrentCulture);
-        decimal parsedPrice = decimal.Parse(price, CultureInfo.CurrentCulture);
-        appointment.AddItem(new VisitItem(serviceCode, parsedQuantity, parsedPrice));
+        ArgumentNullException.ThrowIfNull(item);
+        Appointment appointment = _repository.GetById(appointmentId)
+            ?? throw new DomainRuleException(
+                "appointment.exists",
+                $"Запис {appointmentId} не знайдено");
+        if (appointment.Status != VisitStatus.Scheduled)
+        {
+            throw new DomainRuleException(
+                "appointment.editable",
+                $"Запис {appointmentId} у стані {appointment.Status}, позиції не додаються");
+        }
+
+        appointment.AddItem(item);
     }
 
     /// <summary>Обчислює вартість запису: ціни позицій і знижка за велику суму.</summary>
