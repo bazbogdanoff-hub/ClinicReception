@@ -15,12 +15,4 @@ public static class VersionInfo
         var plus = raw.IndexOf('+', StringComparison.Ordinal);
         return plus < 0 ? raw : raw[..plus];
     }
-
-    /// <summary>Навмисна помилка, щоб побачити червоний конвеєр.</summary>
-    /// <returns>Підпис.</returns>
-    public static string Describe()
-    {
-        string note;
-        return "Версія";
-    }
 }
