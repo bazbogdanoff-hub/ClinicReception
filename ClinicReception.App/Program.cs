@@ -13,6 +13,7 @@ using ClinicReception.Core.Services;
 using Microsoft.Extensions.Logging;
 
 Console.OutputEncoding = Encoding.UTF8;
+Console.WriteLine($"ClinicReception v{VersionInfo.Current()}");
 
 using var loggerFactory = LoggerFactory.Create(builder =>
 {

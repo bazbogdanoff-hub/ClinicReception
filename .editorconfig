@@ -66,6 +66,12 @@ dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.CA1873.severity = none
 
 # правила, які лишаємо суворими
+# числа й дати завжди з явно вказаною культурою
+dotnet_diagnostic.CA1305.severity = warning
+# порівняння рядків, перевірка null і порожніх рядків
+dotnet_diagnostic.CA1307.severity = warning
+dotnet_diagnostic.CA1062.severity = warning
+dotnet_diagnostic.CA1820.severity = warning
 dotnet_diagnostic.SA1028.severity = warning
 dotnet_diagnostic.SA1201.severity = warning
 dotnet_diagnostic.SA1503.severity = warning

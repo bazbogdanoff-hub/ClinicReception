@@ -1,5 +1,7 @@
 # ClinicReception
 
+![CI](https://github.com/bazbogdanoff-hub/ClinicReception/actions/workflows/ci.yml/badge.svg)
+
 Навчальний проєкт з дисципліни «Конструювання програмного забезпечення».
 Варіант № 4: запис пацієнтів на прийом до лікаря.
 
@@ -28,6 +30,19 @@ dotnet run --project ClinicReception.App
 ```
 dotnet test
 ```
+
+## Конвеєр і критерії якості
+
+GitHub Actions (`.github/workflows/ci.yml`) запускається на push у `main` та `feature/**` і на pull request у `main`.
+
+| Крок | Що ламає збірку |
+|---|---|
+| `dotnet format --verify-no-changes` | код не відформатовано |
+| `dotnet build -c Release` | будь-яке попередження |
+| `dotnet test -c Release` | хоч один червоний тест |
+| поріг покриття | менше 60 % рядків `ClinicReception.Core` |
+
+Код послуги — до 20 символів, кількість — від 1 до 1000.
 
 ## Помилки, журнал і файли
 
