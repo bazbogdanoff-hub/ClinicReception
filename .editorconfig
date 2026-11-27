@@ -13,38 +13,92 @@ indent_size = 2
 [*.cs]
 max_line_length = 100
 
-# форматування у стилі Allman
+# F-01, F-03: відступи й дужки Allman
 csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
-csharp_prefer_braces = true:warning
 csharp_indent_case_contents = true
+dotnet_diagnostic.IDE0055.severity = error
+
+# F-04: дужки навіть для одного оператора
+csharp_prefer_braces = true:error
+dotnet_diagnostic.IDE0011.severity = error
+dotnet_diagnostic.SA1503.severity = error
+
+# F-07, F-08, F-09, F-12, N-14: простір імен, using, один тип на файл, без регіонів
+csharp_style_namespace_declarations = file_scoped:error
+dotnet_diagnostic.IDE0161.severity = error
 dotnet_sort_system_directives_first = true
+dotnet_diagnostic.IDE0005.severity = error
+dotnet_diagnostic.SA1402.severity = error
+dotnet_diagnostic.SA1649.severity = error
+dotnet_diagnostic.SA1124.severity = error
 
-# сучасний синтаксис C#
-csharp_style_namespace_declarations = file_scoped:warning
+# F-06: без пробілів у кінці рядка
+dotnet_diagnostic.SA1028.severity = error
+
+# C-03: документація публічних членів
+dotnet_diagnostic.CS1591.severity = error
+dotnet_diagnostic.SA1600.severity = error
+
+# D-03, D-07, D-12, S-03: var, readonly, відкриті поля, switch-вираз
 csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_readonly_field = true:error
+dotnet_diagnostic.IDE0044.severity = error
+dotnet_diagnostic.CA1051.severity = error
+dotnet_diagnostic.SA1401.severity = error
+csharp_style_prefer_switch_expression = true:suggestion
 
-# іменування: константи PascalCase (правило стоїть першим, щоб воно перемагало правило приватних полів)
+# D-19, S-02, S-11, S-13: культура, перевірка аргументів, throw, складність
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1062.severity = error
+dotnet_diagnostic.CA1820.severity = error
+dotnet_diagnostic.CA2200.severity = error
+dotnet_diagnostic.CA1502.severity = error
+
+# рекомендовані правила (F-05, F-10, C-05): лише підказки
+dotnet_diagnostic.SA1516.severity = suggestion
+dotnet_diagnostic.SA1201.severity = suggestion
+dotnet_diagnostic.SA1202.severity = suggestion
+dotnet_diagnostic.SA1611.severity = suggestion
+dotnet_diagnostic.SA1615.severity = suggestion
+
+# N-03: інтерфейси з I
+dotnet_diagnostic.CA1715.severity = error
+
+# іменування: константи (стоять першими, щоб перемагати правило приватних полів), N-05
 dotnet_naming_rule.constants_pascal.symbols = const_field
 dotnet_naming_rule.constants_pascal.style = pascal
-dotnet_naming_rule.constants_pascal.severity = warning
-
+dotnet_naming_rule.constants_pascal.severity = error
 dotnet_naming_symbols.const_field.applicable_kinds = field
 dotnet_naming_symbols.const_field.required_modifiers = const
-
 dotnet_naming_style.pascal.capitalization = pascal_case
 
-# іменування: приватні поля з підкресленням
+# N-04: приватні поля з підкресленням
 dotnet_naming_rule.priv_underscore.symbols = priv_field
 dotnet_naming_rule.priv_underscore.style = underscore_camel
-dotnet_naming_rule.priv_underscore.severity = warning
-
+dotnet_naming_rule.priv_underscore.severity = error
 dotnet_naming_symbols.priv_field.applicable_kinds = field
 dotnet_naming_symbols.priv_field.applicable_accessibilities = private
-
 dotnet_naming_style.underscore_camel.capitalization = camel_case
 dotnet_naming_style.underscore_camel.required_prefix = _
+
+# N-02: типи, методи й властивості PascalCase
+dotnet_naming_rule.types_pascal.symbols = types
+dotnet_naming_rule.types_pascal.style = pascal
+dotnet_naming_rule.types_pascal.severity = error
+dotnet_naming_symbols.types.applicable_kinds = class, struct, enum, property, method
+
+# N-10: параметри й локальні змінні camelCase
+dotnet_naming_rule.locals_camel.symbols = locals
+dotnet_naming_rule.locals_camel.style = camel
+dotnet_naming_rule.locals_camel.severity = error
+dotnet_naming_symbols.locals.applicable_kinds = parameter, local
+dotnet_naming_style.camel.capitalization = camel_case
 
 # StyleCop: свідомо вимкнені правила
 # заголовок з ліцензією в навчальному проєкті не потрібен
@@ -64,19 +118,6 @@ dotnet_diagnostic.SA1413.severity = none
 # ЛР5 вимагає звичайні виклики LogInformation тощо; делегати LoggerMessage тут зайві
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.CA1873.severity = none
-
-# правила, які лишаємо суворими
-# числа й дати завжди з явно вказаною культурою
-dotnet_diagnostic.CA1305.severity = warning
-# порівняння рядків, перевірка null і порожніх рядків
-dotnet_diagnostic.CA1307.severity = warning
-dotnet_diagnostic.CA1062.severity = warning
-dotnet_diagnostic.CA1820.severity = warning
-dotnet_diagnostic.SA1028.severity = warning
-dotnet_diagnostic.SA1201.severity = warning
-dotnet_diagnostic.SA1503.severity = warning
-dotnet_diagnostic.SA1516.severity = warning
-dotnet_diagnostic.IDE0055.severity = warning
 
 [ClinicReception.Tests/**.cs]
 # Імена тестів мають вигляд Метод_Умова_Результат (методичка ЛР3), тому підкреслення дозволені

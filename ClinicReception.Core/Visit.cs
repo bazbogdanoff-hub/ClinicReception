@@ -22,7 +22,7 @@ public class Visit
     private const int StatusCompleted = 2;
     private const int StatusCancelled = 3;
 
-    private List<string[]> _lines = new List<string[]>();
+    private readonly List<string[]> _lines = new List<string[]>();
 
     private int _status;
 
