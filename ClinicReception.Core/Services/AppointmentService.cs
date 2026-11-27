@@ -84,6 +84,42 @@ public sealed class AppointmentService
         appointment.Confirm();
     }
 
+    /// <summary>Читає запис зі сховища.</summary>
+    /// <param name="appointmentId">Номер запису.</param>
+    /// <returns>Запис або null.</returns>
+    public Appointment? Load(int appointmentId)
+    {
+        try
+        {
+            return _repository.GetById(appointmentId);
+        }
+        catch (Exception)
+        {
+        }
+
+        return null;
+    }
+
+    /// <summary>Скасовує запис.</summary>
+    /// <param name="appointmentId">Номер запису.</param>
+    /// <param name="reason">Причина скасування.</param>
+    public void Cancel(int appointmentId, string reason)
+    {
+        try
+        {
+            Appointment appointment = Find(appointmentId);
+            appointment.Cancel(DateTimeOffset.Now);
+            _notifier.Notify($"Запис {appointmentId} скасовано: {reason}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Щось пішло не так");
+#pragma warning disable CA2200 // антипатерн "до", виправляється наступним комітом
+            throw ex;
+#pragma warning restore CA2200
+        }
+    }
+
     /// <summary>Обчислює вартість запису: ціни позицій і знижка за велику суму.</summary>
     /// <param name="appointment">Запис на прийом.</param>
     /// <returns>Сума до сплати.</returns>
