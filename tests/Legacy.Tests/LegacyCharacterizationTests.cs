@@ -27,11 +27,16 @@ public class LegacyCharacterizationTests
         LegacyAppointmentProcessor sut,
         List<VisitLine>? items,
         AppointmentState state,
-        string? mail,
+        string mail,
         PatientKind kind = PatientKind.Regular,
         bool sendMail = false) =>
-        sut.Handle(1001, 7, "Іван", mail, kind, 0, items, state, "UAH",
-            new DateTime(2026, 3, 1), sendMail);
+        sut.Handle(new AppointmentRequest(
+            1001,
+            new Patient { Id = 7, Name = "Іван", Email = mail, Kind = kind },
+            items,
+            state,
+            "UAH",
+            sendMail));
 
     [Theory]
     [InlineData(null, AppointmentState.New, "a@b.c", "ERR: null")]

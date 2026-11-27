@@ -30,30 +30,28 @@ public class LegacyAppointmentProcessor
     private readonly ShippingPolicy _shipping = new();
     private readonly ReportBuilder _report = new();
 
-    public string Handle(int appointmentId, int patientId,
-        string patientName, string? patientMail,
-        PatientKind patientKind, int patientDone,
-        List<VisitLine>? items, AppointmentState state,
-        string currency, DateTime createdAt, bool sendMail)
+    public string Handle(AppointmentRequest request)
     {
+        var items = request.Items;
+        var patient = request.Patient;
         if (items is null) return "ERR: null";
         if (items.Count == 0) return "ERR: empty";
-        if (state is not (AppointmentState.New or AppointmentState.Paid)) return "ERR: state";
-        if (patientMail is null || !patientMail.Contains("@")) return "ERR: mail";
+        if (request.State is not (AppointmentState.New or AppointmentState.Paid)) return "ERR: state";
+        if (patient.Email is null || !patient.Email.Contains("@")) return "ERR: mail";
 
-        _log.Add("ok " + appointmentId);
+        _log.Add("ok " + request.AppointmentId);
 
         _tmpSum = Subtotal(items);
-        _tmpDiscount = _discounts.For(_tmpSum, patientKind, patientDone);
+        _tmpDiscount = _discounts.For(_tmpSum, patient.Kind, patient.DoneCount);
         decimal ship = _shipping.For(_tmpSum - _tmpDiscount);
         decimal total = _tmpSum - _tmpDiscount + ship;
 
-        string txt = _report.Build(appointmentId, patientName, items, currency,
+        string txt = _report.Build(request.AppointmentId, patient.Name, items, request.Currency,
             _tmpDiscount, ship, total);
 
-        if (sendMail)
+        if (request.SendMail)
         {
-            _log.Add("mail -> " + patientMail);
+            _log.Add("mail -> " + patient.Email);
         }
 
         return txt;
