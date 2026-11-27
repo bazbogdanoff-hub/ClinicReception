@@ -30,12 +30,13 @@ public static class VisitItemParser
 
         if (serviceCode.Trim().Length > MaxCodeLength)
         {
-            return Result<VisitItem>.Fail("Код послуги довший за 20 символів");
+            return Result<VisitItem>.Fail($"Код послуги довший за {MaxCodeLength} символів");
         }
 
-        if (!int.TryParse(quantity, CultureInfo.InvariantCulture, out int count) || count is < 1 or > MaxQuantity)
+        if (!int.TryParse(quantity, CultureInfo.InvariantCulture, out int count)
+            || count is < 1 or > MaxQuantity)
         {
-            return Result<VisitItem>.Fail("Кількість — ціле число від 1 до 1000");
+            return Result<VisitItem>.Fail($"Кількість — ціле число від 1 до {MaxQuantity}");
         }
 
         if (!decimal.TryParse(price, PriceStyle, CultureInfo.InvariantCulture, out decimal cost))
