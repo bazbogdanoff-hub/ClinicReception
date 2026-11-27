@@ -34,8 +34,6 @@ public class VisitLine
 
 public class LegacyAppointmentProcessor
 {
-    private decimal _tmpSum;
-    private decimal _tmpDiscount;
     private readonly List<string> _log = new();
     private readonly DiscountPolicy _discounts = new();
     private readonly ShippingPolicy _shipping = new();
@@ -52,13 +50,13 @@ public class LegacyAppointmentProcessor
 
         _log.Add("ok " + request.AppointmentId);
 
-        _tmpSum = Subtotal(items);
-        _tmpDiscount = _discounts.For(_tmpSum, patient.Kind, patient.DoneCount);
-        decimal ship = _shipping.For(_tmpSum - _tmpDiscount);
-        decimal total = _tmpSum - _tmpDiscount + ship;
+        decimal subtotal = Subtotal(items);
+        decimal discount = _discounts.For(subtotal, patient.Kind, patient.DoneCount);
+        decimal ship = _shipping.For(subtotal - discount);
+        decimal total = subtotal - discount + ship;
 
         string txt = _report.Build(request.AppointmentId, patient.Name, items, request.Currency,
-            _tmpDiscount, ship, total);
+            discount, ship, total);
 
         if (request.SendMail)
         {
