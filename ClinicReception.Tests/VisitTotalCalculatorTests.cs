@@ -3,7 +3,7 @@ using ClinicReception.Core.Reporting;
 
 namespace ClinicReception.Tests;
 
-/// <summary>Характеризаційні тести розрахунку: числа обчислено вручну за вихідним методом.</summary>
+/// <summary>Тести розрахунку: числа пораховано вручну за старим методом.</summary>
 public class VisitTotalCalculatorTests
 {
     private static readonly DateOnly _tuesday = new(2026, 3, 10);

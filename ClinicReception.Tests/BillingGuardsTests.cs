@@ -9,7 +9,8 @@ public class BillingGuardsTests
     [Fact]
     public void Calculate_NoLines_ThrowsArgument()
     {
-        Assert.Throws<ArgumentException>(() => BillingGuards.EnsureLinesValid(new List<ServiceLine>()));
+        Assert.Throws<ArgumentException>(
+            () => BillingGuards.EnsureLinesValid(new List<ServiceLine>()));
     }
 
     /// <summary>Нульова кількість: ArgumentOutOfRangeException.</summary>
@@ -25,6 +26,7 @@ public class BillingGuardsTests
     [Fact]
     public void Calculate_EmailWithoutAt_ThrowsArgument()
     {
-        Assert.Throws<ArgumentException>(() => BillingGuards.EnsureHeaderValid(1, "Іваненко", "i.ex.com"));
+        Assert.Throws<ArgumentException>(
+            () => BillingGuards.EnsureHeaderValid(1, "Іваненко", "i.ex.com"));
     }
 }

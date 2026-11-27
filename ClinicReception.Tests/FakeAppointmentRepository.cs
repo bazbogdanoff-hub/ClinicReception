@@ -3,7 +3,7 @@ using ClinicReception.Core.Domain;
 
 namespace ClinicReception.Tests;
 
-/// <summary>Фейк: просте сховище в пам'яті, яке ще й рахує, скільки разів у нього додавали.</summary>
+/// <summary>Фейк: сховище в пам'яті, яке рахує, скільки разів у нього додавали.</summary>
 internal sealed class FakeAppointmentRepository : IAppointmentRepository
 {
     private readonly Dictionary<int, Appointment> _items = new();
