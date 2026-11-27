@@ -40,23 +40,8 @@ public static class VisitTotalCalculator
     public static decimal VolumeDiscountOf(decimal amount)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(amount);
-        if (amount > PricingRules.LargeOrderFrom)
-        {
-            decimal discount = amount * PricingRules.LargeOrderRate;
-            if (discount > PricingRules.MaxVolumeDiscount)
-            {
-                discount = PricingRules.MaxVolumeDiscount;
-            }
-
-            return discount;
-        }
-
-        if (amount > PricingRules.MediumOrderFrom)
-        {
-            return amount * PricingRules.MediumOrderRate;
-        }
-
-        return 0m;
+        decimal discount = amount * VolumeRateOf(amount);
+        return Math.Min(discount, PricingRules.MaxVolumeDiscount);
     }
 
     /// <summary>Рахує знижку за кодом знижки.</summary>
@@ -125,5 +110,15 @@ public static class VisitTotalCalculator
         total += RegistrationFeeOf(total, request.RegistrationFee);
         total = request.Status == BillingStatus.Missed ? 0m : Math.Round(Math.Max(total, 0m), 2);
         return new BillingResult(total, NextStatusOf(request.Status, total));
+    }
+
+    private static decimal VolumeRateOf(decimal amount)
+    {
+        if (amount > PricingRules.LargeOrderFrom)
+        {
+            return PricingRules.LargeOrderRate;
+        }
+
+        return amount > PricingRules.MediumOrderFrom ? PricingRules.MediumOrderRate : 0m;
     }
 }

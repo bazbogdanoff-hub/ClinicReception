@@ -15,6 +15,8 @@ public class VolumeDiscountTests
     [InlineData(2001, 100.05)]
     [InlineData(5000, 250)]
     [InlineData(5001, 500.10)]
+    [InlineData(8000, 800)]
+    [InlineData(8001, 800)]
     public void VolumeDiscountOf_Boundaries_MatchesTable(double amount, double expected)
     {
         // Arrange: decimal не є константою компіляції, тому в атрибутах double.
