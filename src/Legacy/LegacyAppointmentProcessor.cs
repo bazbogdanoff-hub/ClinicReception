@@ -33,36 +33,12 @@ public class LegacyAppointmentProcessor
         List<VisitLine>? items, AppointmentState state,
         string currency, DateTime createdAt, bool sendMail)
     {
-        if (items != null)
-        {
-            if (items.Count > 0)
-            {
-                if (state == AppointmentState.New || state == AppointmentState.Paid)
-                {
-                    if (patientMail != null &&
-                        patientMail.Contains("@"))
-                    {
-                        _log.Add("ok " + appointmentId);
-                    }
-                    else
-                    {
-                        return "ERR: mail";
-                    }
-                }
-                else
-                {
-                    return "ERR: state";
-                }
-            }
-            else
-            {
-                return "ERR: empty";
-            }
-        }
-        else
-        {
-            return "ERR: null";
-        }
+        if (items is null) return "ERR: null";
+        if (items.Count == 0) return "ERR: empty";
+        if (state is not (AppointmentState.New or AppointmentState.Paid)) return "ERR: state";
+        if (patientMail is null || !patientMail.Contains("@")) return "ERR: mail";
+
+        _log.Add("ok " + appointmentId);
 
         _tmpSum = 0m;
         for (int i = 0; i < items.Count; i++)
