@@ -58,6 +58,26 @@ public class AppointmentServiceTests
         Assert.Equal("appointment.exists", error.Rule);
     }
 
+    /// <summary>До вже підтвердженого запису послугу не додати.</summary>
+    [Fact]
+    public void AddItem_ConfirmedAppointment_ThrowsDomainRule()
+    {
+        // Arrange
+        var repository = new FakeAppointmentRepository();
+        AppointmentService service = NewService(repository, price: 1m);
+        Appointment appointment = NewAppointment();
+        appointment.AddItem(new VisitItem("SRV-1", 1, 5m));
+        appointment.Confirm();
+        repository.Add(appointment);
+
+        // Act
+        Action act = () => service.AddItem(1, new VisitItem("SRV-2", 1, 5m));
+
+        // Assert
+        var error = Assert.Throws<DomainRuleException>(act);
+        Assert.Equal("appointment.editable", error.Rule);
+    }
+
     private static AppointmentService NewService(
         FakeAppointmentRepository repository,
         decimal price) =>
