@@ -26,21 +26,21 @@ public class LegacyCharacterizationTests
     private static string Run(
         LegacyAppointmentProcessor sut,
         List<VisitLine>? items,
-        string state,
+        AppointmentState state,
         string? mail,
-        string kind = "regular",
+        PatientKind kind = PatientKind.Regular,
         bool sendMail = false) =>
         sut.Handle(1001, 7, "Іван", mail, kind, 0, items, state, "UAH",
             new DateTime(2026, 3, 1), sendMail);
 
     [Theory]
-    [InlineData(null, "new", "a@b.c", "ERR: null")]
-    [InlineData("empty", "new", "a@b.c", "ERR: empty")]
-    [InlineData("two", "draft", "a@b.c", "ERR: state")]
-    [InlineData("two", "new", "no-mail", "ERR: mail")]
-    [InlineData("two", "draft", "no-mail", "ERR: state")]
+    [InlineData(null, AppointmentState.New, "a@b.c", "ERR: null")]
+    [InlineData("empty", AppointmentState.New, "a@b.c", "ERR: empty")]
+    [InlineData("two", AppointmentState.Draft, "a@b.c", "ERR: state")]
+    [InlineData("two", AppointmentState.New, "no-mail", "ERR: mail")]
+    [InlineData("two", AppointmentState.Draft, "no-mail", "ERR: state")]
     public void Handle_BadInput_ReturnsErrorCode(
-        string? kindOfItems, string state, string mail, string expected)
+        string? kindOfItems, AppointmentState state, string mail, string expected)
     {
         var items = kindOfItems switch
         {
@@ -61,7 +61,7 @@ public class LegacyCharacterizationTests
     {
         var sut = new LegacyAppointmentProcessor();
 
-        var report = Run(sut, TwoLines(), "new", "a@b.c", "vip");
+        var report = Run(sut, TwoLines(), AppointmentState.New, "a@b.c", PatientKind.Vip);
 
         var expected =
             "Документ #1001\n" +
@@ -75,11 +75,11 @@ public class LegacyCharacterizationTests
     }
 
     [Theory]
-    [InlineData("regular", 0, 760)]
-    [InlineData("vip", 0, 655)]
-    [InlineData("staff", 0, 550)]
-    [InlineData("regular", 11, 725)]
-    public void Preview_ByKind_ReturnsTotal(string kind, int done, decimal expected)
+    [InlineData(PatientKind.Regular, 0, 760)]
+    [InlineData(PatientKind.Vip, 0, 655)]
+    [InlineData(PatientKind.Staff, 0, 550)]
+    [InlineData(PatientKind.Regular, 11, 725)]
+    public void Preview_ByKind_ReturnsTotal(PatientKind kind, int done, decimal expected)
     {
         var sut = new LegacyAppointmentProcessor();
 
@@ -93,7 +93,7 @@ public class LegacyCharacterizationTests
     {
         var sut = new LegacyAppointmentProcessor();
 
-        Assert.Equal(1000m, sut.Preview("regular", 0, OneLine(1000m)));
+        Assert.Equal(1000m, sut.Preview(PatientKind.Regular, 0, OneLine(1000m)));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class LegacyCharacterizationTests
     {
         var sut = new LegacyAppointmentProcessor();
 
-        Assert.Equal(9500m, sut.Preview("vip", 0, OneLine(10000m)));
+        Assert.Equal(9500m, sut.Preview(PatientKind.Vip, 0, OneLine(10000m)));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public class LegacyCharacterizationTests
     {
         var sut = new LegacyAppointmentProcessor();
 
-        Run(sut, TwoLines(), "paid", "a@b.c", sendMail: true);
+        Run(sut, TwoLines(), AppointmentState.Paid, "a@b.c", sendMail: true);
 
         Assert.Equal("ok 1001\nmail -> a@b.c\n", sut.DumpLog());
     }
@@ -121,7 +121,7 @@ public class LegacyCharacterizationTests
         {
             Name = " іван ",
             Email = "IVAN@MAIL.COM",
-            Kind = "vip",
+            Kind = PatientKind.Vip,
             DoneCount = 12,
             SinceUtc = new DateTime(2020, 1, 1),
         };

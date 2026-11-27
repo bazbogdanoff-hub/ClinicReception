@@ -8,7 +8,7 @@ public class Patient
     public int Id;
     public string Name = "";
     public string Email = "";
-    public string Kind = "regular";
+    public PatientKind Kind = PatientKind.Regular;
     public int DoneCount;
     public DateTime SinceUtc;
 }
@@ -29,15 +29,15 @@ public class LegacyAppointmentProcessor
 
     public string Handle(int appointmentId, int patientId,
         string patientName, string? patientMail,
-        string patientKind, int patientDone,
-        List<VisitLine>? items, string state,
+        PatientKind patientKind, int patientDone,
+        List<VisitLine>? items, AppointmentState state,
         string currency, DateTime createdAt, bool sendMail)
     {
         if (items != null)
         {
             if (items.Count > 0)
             {
-                if (state == "new" || state == "paid")
+                if (state == AppointmentState.New || state == AppointmentState.Paid)
                 {
                     if (patientMail != null &&
                         patientMail.Contains("@"))
@@ -71,12 +71,12 @@ public class LegacyAppointmentProcessor
         }
 
         _tmpDiscount = 0m;
-        if (patientKind == "vip")
+        if (patientKind == PatientKind.Vip)
         {
             _tmpDiscount = _tmpSum * PricingRules.VipRate;
             if (_tmpDiscount > PricingRules.MaxDiscount) _tmpDiscount = PricingRules.MaxDiscount;
         }
-        else if (patientKind == "staff")
+        else if (patientKind == PatientKind.Staff)
         {
             _tmpDiscount = _tmpSum * PricingRules.StaffRate;
             if (_tmpDiscount > PricingRules.MaxDiscount) _tmpDiscount = PricingRules.MaxDiscount;
@@ -114,7 +114,7 @@ public class LegacyAppointmentProcessor
         return txt;
     }
 
-    public decimal Preview(string patientKind, int patientDone,
+    public decimal Preview(PatientKind patientKind, int patientDone,
         List<VisitLine> items)
     {
         decimal s = 0m;
@@ -124,12 +124,12 @@ public class LegacyAppointmentProcessor
         }
 
         decimal d = 0m;
-        if (patientKind == "vip")
+        if (patientKind == PatientKind.Vip)
         {
             d = s * PricingRules.VipRate;
             if (d > PricingRules.MaxDiscount) d = PricingRules.MaxDiscount;
         }
-        else if (patientKind == "staff")
+        else if (patientKind == PatientKind.Staff)
         {
             d = s * PricingRules.StaffRate;
             if (d > PricingRules.MaxDiscount) d = PricingRules.MaxDiscount;
@@ -148,7 +148,7 @@ public class LegacyAppointmentProcessor
     public string DescribeClient(Patient c)
     {
         string s = c.Name.Trim().ToUpper();
-        if (c.Kind == "vip") s += " [VIP]";
+        if (c.Kind == PatientKind.Vip) s += " [VIP]";
         if (c.DoneCount > PricingRules.LoyalVisits) s += " [ЛОЯЛЬНИЙ]";
         s += " <" + c.Email.ToLower() + ">";
         int years = DateTime.Now.Year - c.SinceUtc.Year;
