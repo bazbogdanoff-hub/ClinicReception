@@ -78,6 +78,31 @@ public class AppointmentServiceTests
         Assert.Equal("appointment.editable", error.Rule);
     }
 
+    /// <summary>Коли час прийому настав, підтверджений запис уже не скасувати.</summary>
+    [Fact]
+    public void Cancel_ConfirmedAfterVisitTime_ThrowsDomainRule()
+    {
+        // Arrange
+        var repository = new FakeAppointmentRepository();
+        Appointment appointment = NewAppointment();
+        appointment.AddItem(new VisitItem("SRV-1", 1, 5m));
+        appointment.Confirm();
+        repository.Add(appointment);
+        var service = new AppointmentService(
+            repository,
+            new StubPricingPolicy(1m),
+            new TextWriterNotifier(TextWriter.Null),
+            NullLogger<AppointmentService>.Instance,
+            new FixedClock(appointment.ScheduledAt));
+
+        // Act
+        Action act = () => service.Cancel(1, "запізно");
+
+        // Assert
+        var error = Assert.Throws<DomainRuleException>(act);
+        Assert.Equal("appointment.cancellable", error.Rule);
+    }
+
     private static AppointmentService NewService(
         FakeAppointmentRepository repository,
         decimal price) =>

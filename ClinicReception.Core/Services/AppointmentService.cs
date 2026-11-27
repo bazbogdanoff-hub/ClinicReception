@@ -20,16 +20,20 @@ public sealed class AppointmentService
 
     private readonly ILogger<AppointmentService> _logger;
 
+    private readonly TimeProvider _clock;
+
     /// <summary>Створює сервіс із переданими залежностями.</summary>
     /// <param name="repository">Сховище записів.</param>
     /// <param name="pricing">Правило ціноутворення.</param>
     /// <param name="notifier">Сповіщення про новий запис.</param>
     /// <param name="logger">Журнал подій сервісу.</param>
+    /// <param name="clock">Годинник; без нього береться системний.</param>
     public AppointmentService(
         IAppointmentRepository repository,
         IPricingPolicy pricing,
         INotifier notifier,
-        ILogger<AppointmentService> logger)
+        ILogger<AppointmentService> logger,
+        TimeProvider? clock = null)
     {
         ArgumentNullException.ThrowIfNull(repository);
         ArgumentNullException.ThrowIfNull(pricing);
@@ -39,6 +43,7 @@ public sealed class AppointmentService
         _pricing = pricing;
         _notifier = notifier;
         _logger = logger;
+        _clock = clock ?? TimeProvider.System;
     }
 
     /// <summary>Зберігає новий запис і сповіщає про нього.</summary>
@@ -123,7 +128,7 @@ public sealed class AppointmentService
         _logger.LogDebug("Скасування зі стану {Status}", appointment.Status);
         try
         {
-            appointment.Cancel(DateTimeOffset.Now);
+            appointment.Cancel(_clock.GetUtcNow());
         }
         catch (InvalidOperationException ex)
         {
