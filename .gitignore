@@ -494,3 +494,8 @@ coverage/
 appsettings.Local.json
 **/*.secrets.json
 .env*
+# робочі файли застосунку
+data/appointments.json
+data/*.tmp
+*.log
+appointments.csv

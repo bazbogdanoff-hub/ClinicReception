@@ -24,4 +24,16 @@ internal static class Sample
         appointment.Restore([new VisitItem("CONS", 1, 400m)], status, null);
         return appointment;
     }
+
+    public static string Root()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder.GetFiles("ClinicReception.sln").Length == 0)
+        {
+            folder = folder.Parent
+                ?? throw new InvalidOperationException("Не знайдено теку з рішенням.");
+        }
+
+        return folder.FullName;
+    }
 }
