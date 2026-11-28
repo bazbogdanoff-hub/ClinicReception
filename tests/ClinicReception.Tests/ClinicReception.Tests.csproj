@@ -27,8 +27,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ClinicReception.Core\ClinicReception.Core.csproj" />
-    <ProjectReference Include="..\ClinicReception.App\ClinicReception.App.csproj" />
+    <ProjectReference Include="..\..\src\ClinicReception.Core\ClinicReception.Core.csproj" />
+    <ProjectReference Include="..\..\src\ClinicReception.App\ClinicReception.App.csproj" />
   </ItemGroup>
 
 </Project>

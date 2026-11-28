@@ -119,6 +119,6 @@ dotnet_diagnostic.SA1413.severity = none
 dotnet_diagnostic.CA1848.severity = none
 dotnet_diagnostic.CA1873.severity = none
 
-[ClinicReception.Tests/**.cs]
+[tests/**.cs]
 # Імена тестів мають вигляд Метод_Умова_Результат (методичка ЛР3), тому підкреслення дозволені
 dotnet_diagnostic.CA1707.severity = none
