@@ -4,12 +4,12 @@ namespace ClinicReception.Tests;
 
 public class TimeSlotTests
 {
-    private static readonly DateOnly Day = new(2030, 6, 3);
+    private static readonly DateOnly _day = new(2030, 6, 3);
 
     [Fact]
     public void SlotsOn_StandardDay_GivesSixteenSlotsFromNine()
     {
-        var slots = WorkingHours.Standard.SlotsOn(Day, TimeZoneInfo.Utc);
+        var slots = WorkingHours.Standard.SlotsOn(_day, TimeZoneInfo.Utc);
 
         Assert.Equal(16, slots.Count);
         Assert.Equal(new TimeSpan(9, 0, 0), slots[0].Start.TimeOfDay);

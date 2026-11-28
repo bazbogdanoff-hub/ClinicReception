@@ -4,7 +4,7 @@ namespace ClinicReception.Tests;
 
 public class FreeSlotFinderTests
 {
-    private static readonly FreeSlotFinder Finder = new(WorkingHours.Standard);
+    private static readonly FreeSlotFinder _finder = new(WorkingHours.Standard);
 
     // Таблиця рішень зі специфікації: наявний запис 10:00-10:30.
     [Theory]
@@ -21,7 +21,7 @@ public class FreeSlotFinderTests
     {
         var busy = new[] { Sample.Appointment() };
 
-        bool free = Finder.IsFree(Sample.Slot(hour, minute, length), busy, Sample.Morning);
+        bool free = _finder.IsFree(Sample.Slot(hour, minute, length), busy, Sample.Morning);
 
         Assert.Equal(expected, free);
     }
@@ -31,7 +31,7 @@ public class FreeSlotFinderTests
     {
         var busy = new[] { Sample.In(VisitStatus.Cancelled) };
 
-        Assert.True(Finder.IsFree(Sample.Slot(10, 0), busy, Sample.Morning));
+        Assert.True(_finder.IsFree(Sample.Slot(10, 0), busy, Sample.Morning));
     }
 
     [Theory]
@@ -41,7 +41,7 @@ public class FreeSlotFinderTests
     {
         var busy = new[] { Sample.In(status) };
 
-        Assert.False(Finder.IsFree(Sample.Slot(10, 0), busy, Sample.Morning));
+        Assert.False(_finder.IsFree(Sample.Slot(10, 0), busy, Sample.Morning));
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public class FreeSlotFinderTests
     {
         DateTimeOffset now = Sample.At(nowHour, nowMinute);
 
-        Assert.False(Finder.IsFree(Sample.Slot(11, 0), [], now));
+        Assert.False(_finder.IsFree(Sample.Slot(11, 0), [], now));
     }
 
     [Theory]
@@ -60,7 +60,7 @@ public class FreeSlotFinderTests
     [InlineData(17, 0, false)]
     public void IsFree_EdgesOfWorkingDay_RespectsHours(int hour, int minute, bool expected)
     {
-        Assert.Equal(expected, Finder.IsFree(Sample.Slot(hour, minute), [], Sample.Morning));
+        Assert.Equal(expected, _finder.IsFree(Sample.Slot(hour, minute), [], Sample.Morning));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class FreeSlotFinderTests
     {
         var busy = new[] { Sample.Appointment() };
 
-        var free = Finder.FreeSlots(Sample.Day, TimeZoneInfo.Utc, busy, Sample.Morning);
+        var free = _finder.FreeSlots(Sample.Day, TimeZoneInfo.Utc, busy, Sample.Morning);
 
         Assert.Equal(15, free.Count);
         Assert.Equal(Sample.At(9, 0), free[0].Start);
