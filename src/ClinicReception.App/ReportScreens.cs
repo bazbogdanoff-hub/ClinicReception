@@ -48,7 +48,7 @@ public sealed class ReportScreens
         }
 
         DoctorLoad load = result.Value!;
-        _io.Say($"Лікар {load.Doctor.FullName}, {load.Date:dd.MM.yyyy}");
+        _io.Say($"{load.Doctor.FullName}, {load.Date:dd.MM.yyyy}");
         foreach (TimeSlot slot in load.Busy)
         {
             _io.Say($"  зайнято {ViewText.Time(slot)}");
