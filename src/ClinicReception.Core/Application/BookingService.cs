@@ -74,6 +74,7 @@ public sealed class BookingService
             return Reject("UC-01", "Пацієнта чи лікаря не знайдено");
         }
 
+        // TODO TD-01: не перевіряється, чи пацієнт уже записаний на цей час.
         TimeSlot slot = RequireFree(request.Start, _data.Appointments.OfDoctor(doctor.Code));
         var appointment = new Appointment(NextId(), request.PatientId, doctor.Code, slot);
         appointment.AddItem(new VisitItem(ConsultationCode, 1, doctor.ConsultationFee));

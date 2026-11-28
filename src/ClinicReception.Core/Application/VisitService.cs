@@ -77,6 +77,7 @@ public sealed class VisitService
             return Reject(scenario, $"Запису {id} немає");
         }
 
+        // TODO TD-03: якщо Save впаде, у пам'яті лишиться новий стан.
         action(appointment);
         _repository.Save();
         _logger.LogInformation("{Scenario} завершено, стан {Status}", scenario, appointment.Status);

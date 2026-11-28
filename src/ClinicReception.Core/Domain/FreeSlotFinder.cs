@@ -37,6 +37,7 @@ public sealed class FreeSlotFinder
     /// <param name="doctorAppointments">Записи лікаря.</param>
     /// <param name="now">Поточний час.</param>
     /// <returns>Слоти за зростанням часу.</returns>
+    // TODO TD-02: вихідні та свята не враховані.
     public IReadOnlyList<TimeSlot> FreeSlots(
         DateOnly date,
         TimeZoneInfo zone,
