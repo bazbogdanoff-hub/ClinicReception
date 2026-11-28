@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, 'feature/**' ]
+    branches: [ main, 'feature/**', ci-demo ]
   pull_request:
     branches: [ main ]
 
@@ -25,16 +25,18 @@ jobs:
         run: dotnet format --verify-no-changes --no-restore
 
       - name: Складання Release з аналізаторами
-        run: dotnet build -c Release --no-restore
+        run: dotnet build -c Release --no-restore -warnaserror
 
-      # Поріг рахуємо по бібліотеці з логікою; консольний App тестами майже не покритий.
-      - name: Тести й покриття
+      # Поріг рахуємо по домену й прикладному шару; інфраструктуру виключено явно.
+      - name: Тести й поріг покриття 70 %
         run: >
-          dotnet test -c Release --no-restore
-          /p:CollectCoverage=true
-          /p:CoverletOutputFormat=cobertura
-          /p:Include="[ClinicReception.Core]*"
-          /p:Threshold=60 /p:ThresholdType=line
+          dotnet test -c Release --no-build
+          -p:CollectCoverage=true
+          -p:CoverletOutputFormat=cobertura
+          -p:Include="[ClinicReception.Core]*"
+          -p:Exclude="[ClinicReception.Core]ClinicReception.Core.Infrastructure.*"
+          -p:Threshold=70
+          -p:ThresholdType=line
 
       - name: Зберегти звіт про покриття
         if: always()

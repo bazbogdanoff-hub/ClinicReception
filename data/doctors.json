@@ -1,0 +1,38 @@
+[
+  {
+    "code": "D-01",
+    "fullName": "Лікар Перший",
+    "specialty": "терапевт",
+    "consultationFee": 400
+  },
+  {
+    "code": "D-02",
+    "fullName": "Лікар Другий",
+    "specialty": "терапевт",
+    "consultationFee": 400
+  },
+  {
+    "code": "D-03",
+    "fullName": "Лікар Третій",
+    "specialty": "педіатр",
+    "consultationFee": 450
+  },
+  {
+    "code": "D-04",
+    "fullName": "Лікар Четвертий",
+    "specialty": "хірург",
+    "consultationFee": 600
+  },
+  {
+    "code": "D-05",
+    "fullName": "Лікар П'ятий",
+    "specialty": "кардіолог",
+    "consultationFee": 700
+  },
+  {
+    "code": "D-06",
+    "fullName": "Лікар Шостий",
+    "specialty": "невролог",
+    "consultationFee": 650
+  }
+]
