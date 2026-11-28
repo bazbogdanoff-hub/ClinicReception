@@ -1,24 +1,25 @@
 namespace ClinicReception.Core.Domain;
 
-/// <summary>Запис пацієнта на прийом до лікаря: агрегат із позиціями та станом.</summary>
+/// <summary>Запис на прийом: документ зі станом.</summary>
 public sealed class Appointment
 {
     private readonly List<VisitItem> _items = new();
 
-    /// <summary>Створює призначений запис без позицій.</summary>
-    /// <param name="id">Номер запису, додатний.</param>
-    /// <param name="patientId">Номер пацієнта, додатний.</param>
-    /// <param name="doctorCode">Код лікаря, не порожній.</param>
-    /// <param name="scheduledAt">Дата й час прийому.</param>
-    public Appointment(int id, int patientId, string doctorCode, DateTimeOffset scheduledAt)
+    /// <summary>Створює запис у стані «призначено».</summary>
+    /// <param name="id">Номер запису.</param>
+    /// <param name="patientId">Номер пацієнта.</param>
+    /// <param name="doctorCode">Код лікаря.</param>
+    /// <param name="slot">Час прийому.</param>
+    public Appointment(int id, int patientId, string doctorCode, TimeSlot slot)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(patientId);
         ArgumentException.ThrowIfNullOrWhiteSpace(doctorCode);
+        ArgumentNullException.ThrowIfNull(slot);
         Id = id;
         PatientId = patientId;
         DoctorCode = doctorCode;
-        ScheduledAt = scheduledAt;
+        Slot = slot;
     }
 
     /// <summary>Номер запису.</summary>
@@ -30,89 +31,104 @@ public sealed class Appointment
     /// <summary>Код лікаря.</summary>
     public string DoctorCode { get; }
 
-    /// <summary>Дата й час прийому.</summary>
-    public DateTimeOffset ScheduledAt { get; }
+    /// <summary>Час прийому.</summary>
+    public TimeSlot Slot { get; private set; }
 
-    /// <summary>Поточний стан запису. Змінюється лише методами переходів.</summary>
+    /// <summary>Поточний стан.</summary>
     public VisitStatus Status { get; private set; } = VisitStatus.Scheduled;
 
-    /// <summary>Позиції прийому, доступні тільки для читання.</summary>
+    /// <summary>Причина скасування, якщо запис скасовано.</summary>
+    public string? CancelReason { get; private set; }
+
+    /// <summary>Позиції прийому.</summary>
     public IReadOnlyList<VisitItem> Items => _items.AsReadOnly();
 
-    /// <summary>Додає позицію до призначеного запису.</summary>
-    /// <param name="item">Позиція прийому.</param>
+    /// <summary>Чи займає запис вказаний час лікаря.</summary>
+    /// <param name="slot">Час.</param>
+    /// <returns>true для нескасованого запису з перетином.</returns>
+    public bool Occupies(TimeSlot slot) =>
+        Status != VisitStatus.Cancelled && Slot.Overlaps(slot);
+
+    /// <summary>Відновлює збережений запис.</summary>
+    /// <param name="items">Позиції.</param>
+    /// <param name="status">Стан.</param>
+    /// <param name="cancelReason">Причина скасування.</param>
+    public void Restore(IEnumerable<VisitItem> items, VisitStatus status, string? cancelReason)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        if (_items.Count > 0 || Status != VisitStatus.Scheduled)
+        {
+            throw new InvalidOperationException("Відновити можна тільки новий запис.");
+        }
+
+        _items.AddRange(items);
+        Status = status;
+        CancelReason = cancelReason;
+    }
+
+    /// <summary>Додає позицію.</summary>
+    /// <param name="item">Позиція.</param>
     public void AddItem(VisitItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        EnsureStatus(VisitStatus.Scheduled);
+        Require(Status == VisitStatus.Scheduled, "appointment.editable", "додати позицію");
         _items.Add(item);
     }
 
-    /// <summary>Підтверджує призначений запис, у якому є позиції.</summary>
+    /// <summary>Підтверджує запис.</summary>
     public void Confirm()
     {
-        EnsureStatus(VisitStatus.Scheduled);
-        if (_items.Count == 0)
-        {
-            throw new InvalidOperationException("Запис без позицій не можна підтвердити.");
-        }
-
+        Require(Status == VisitStatus.Scheduled, "appointment.confirmable", "підтвердити");
+        Require(_items.Count > 0, "appointment.empty", "підтвердити без позицій");
         Status = VisitStatus.Confirmed;
     }
 
-    /// <summary>Позначає підтверджений прийом проведеним.</summary>
+    /// <summary>Позначає прийом проведеним.</summary>
     public void Complete()
     {
-        EnsureStatus(VisitStatus.Confirmed);
+        Require(Status == VisitStatus.Confirmed, "appointment.completable", "провести");
         Status = VisitStatus.Completed;
     }
 
-    /// <summary>Скасовує призначений запис або підтверджений до часу прийому.</summary>
+    /// <summary>Скасовує запис. Підтверджений - лише до початку прийому.</summary>
+    /// <param name="reason">Причина.</param>
     /// <param name="now">Поточний час.</param>
-    public void Cancel(DateTimeOffset now)
+    public void Cancel(string reason, DateTimeOffset now)
     {
-        bool isConfirmedInTime = Status == VisitStatus.Confirmed && now < ScheduledAt;
-        if (Status != VisitStatus.Scheduled && !isConfirmedInTime)
-        {
-            throw new InvalidOperationException($"Скасування зі стану {Status} заборонене.");
-        }
-
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        bool allowed = Status == VisitStatus.Scheduled
+            || (Status == VisitStatus.Confirmed && now < Slot.Start);
+        Require(allowed, "appointment.cancellable", "скасувати");
         Status = VisitStatus.Cancelled;
+        CancelReason = reason;
     }
 
-    /// <summary>Позначає, що пацієнт не з'явився на підтверджений прийом.</summary>
+    /// <summary>Позначає неявку, коли час прийому настав.</summary>
     /// <param name="now">Поточний час.</param>
     public void MarkNoShow(DateTimeOffset now)
     {
-        EnsureStatus(VisitStatus.Confirmed);
-        if (now < ScheduledAt)
-        {
-            throw new InvalidOperationException("Час прийому ще не настав.");
-        }
-
+        Require(Status == VisitStatus.Confirmed, "appointment.noshow", "позначити неявку");
+        Require(now >= Slot.Start, "appointment.early", "позначити неявку до прийому");
         Status = VisitStatus.NoShow;
     }
 
-    /// <summary>Обчислює вартість прийому.</summary>
-    /// <returns>Сума всіх позицій.</returns>
-    public decimal Total()
+    /// <summary>Переносить на інший час; запис треба підтвердити знову.</summary>
+    /// <param name="slot">Новий час.</param>
+    /// <param name="now">Поточний час.</param>
+    public void Reschedule(TimeSlot slot, DateTimeOffset now)
     {
-        decimal sum = 0m;
-
-        foreach (VisitItem item in _items)
-        {
-            sum += item.Amount;
-        }
-
-        return sum;
+        ArgumentNullException.ThrowIfNull(slot);
+        bool open = Status is VisitStatus.Scheduled or VisitStatus.Confirmed;
+        Require(open && now < Slot.Start, "appointment.movable", "перенести");
+        Slot = slot;
+        Status = VisitStatus.Scheduled;
     }
 
-    private void EnsureStatus(VisitStatus expected)
+    private void Require(bool allowed, string rule, string action)
     {
-        if (Status != expected)
+        if (!allowed)
         {
-            throw new InvalidOperationException(
-                $"Дія дозволена лише у стані {expected}, поточний стан {Status}.");
+            throw new DomainRuleException(rule, $"Запис {Id} (стан {Status}): не можна {action}.");
         }
     }
 }

@@ -1,12 +1,12 @@
 namespace ClinicReception.Core.Domain;
 
-/// <summary>Незмінні дані пацієнта клініки.</summary>
+/// <summary>Пацієнт клініки.</summary>
 public sealed record Patient
 {
     /// <summary>Створює пацієнта.</summary>
-    /// <param name="id">Номер пацієнта, додатний.</param>
-    /// <param name="fullName">Прізвище, ім'я та по батькові.</param>
-    /// <param name="email">Пошта, містить символ @.</param>
+    /// <param name="id">Номер, більший за нуль.</param>
+    /// <param name="fullName">Ім'я.</param>
+    /// <param name="email">Пошта з символом @.</param>
     public Patient(int id, string fullName, string email)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
@@ -22,15 +22,12 @@ public sealed record Patient
         Email = email;
     }
 
-    /// <summary>Номер пацієнта.</summary>
+    /// <summary>Номер.</summary>
     public int Id { get; }
 
-    /// <summary>Прізвище, ім'я та по батькові.</summary>
+    /// <summary>Ім'я.</summary>
     public string FullName { get; }
 
-    /// <summary>Електронна пошта.</summary>
+    /// <summary>Пошта.</summary>
     public string Email { get; }
-
-    /// <summary>Чи має пацієнт страховку.</summary>
-    public bool HasInsurance { get; init; }
 }
