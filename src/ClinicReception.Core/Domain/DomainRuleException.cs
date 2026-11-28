@@ -1,4 +1,4 @@
-namespace ClinicReception.Core.Errors;
+namespace ClinicReception.Core.Domain;
 
 /// <summary>Порушено правило предметної області.</summary>
 public class DomainRuleException : Exception

@@ -1,7 +1,6 @@
-using ClinicReception.Core.Abstractions;
 using ClinicReception.Core.Domain;
 
-namespace ClinicReception.Core.Pricing;
+namespace ClinicReception.Core.Application;
 
 /// <summary>Повна ціна без знижки.</summary>
 public sealed class RegularPricingPolicy : IPricingPolicy

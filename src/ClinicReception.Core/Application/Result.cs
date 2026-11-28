@@ -1,4 +1,4 @@
-namespace ClinicReception.Core.Errors;
+namespace ClinicReception.Core.Application;
 
 /// <summary>Результат дії, помилка якої очікувана: значення або пояснення.</summary>
 /// <typeparam name="T">Тип значення.</typeparam>

@@ -1,6 +1,6 @@
 using ClinicReception.Core.Domain;
 
-namespace ClinicReception.Core.Abstractions;
+namespace ClinicReception.Core.Application;
 
 /// <summary>Правило ціноутворення для однієї позиції.</summary>
 public interface IPricingPolicy

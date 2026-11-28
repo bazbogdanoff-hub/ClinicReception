@@ -1,7 +1,6 @@
-using ClinicReception.Core.Abstractions;
 using ClinicReception.Core.Domain;
 
-namespace ClinicReception.Core.Pricing;
+namespace ClinicReception.Core.Application;
 
 /// <summary>Ціна зі знижкою на заданий відсоток.</summary>
 public sealed class DiscountPricingPolicy : IPricingPolicy

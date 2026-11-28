@@ -1,6 +1,6 @@
 using System.Globalization;
+using ClinicReception.Core.Application;
 using ClinicReception.Core.Domain;
-using ClinicReception.Core.Errors;
 
 namespace ClinicReception.App;
 

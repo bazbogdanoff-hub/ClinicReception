@@ -1,6 +1,6 @@
 using ClinicReception.Core.Domain;
 
-namespace ClinicReception.Core.Abstractions;
+namespace ClinicReception.Core.Application;
 
 /// <summary>Сховище записів на прийом: лише зберігання, без розрахунків.</summary>
 public interface IAppointmentRepository
