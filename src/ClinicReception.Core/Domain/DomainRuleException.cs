@@ -12,16 +12,6 @@ public class DomainRuleException : Exception
         Rule = rule;
     }
 
-    /// <summary>Створює виняток зі збереженням першопричини.</summary>
-    /// <param name="rule">Ідентифікатор правила.</param>
-    /// <param name="message">Пояснення.</param>
-    /// <param name="inner">Початковий виняток.</param>
-    public DomainRuleException(string rule, string message, Exception inner)
-        : base(message, inner)
-    {
-        Rule = rule;
-    }
-
     /// <summary>Ідентифікатор порушеного правила.</summary>
     public string Rule { get; }
 }
