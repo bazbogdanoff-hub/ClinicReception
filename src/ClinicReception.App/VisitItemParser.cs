@@ -47,13 +47,4 @@ public static class VisitItemParser
 
         return Result<VisitItem>.Ok(new VisitItem(serviceCode.Trim(), count, cost));
     }
-
-    /// <summary>Рахує рядки, які є цілим числом.</summary>
-    /// <param name="rows">Введені значення кількості.</param>
-    /// <returns>Кількість чисел.</returns>
-    public static int CountValidQuantities(string[] rows)
-    {
-        ArgumentNullException.ThrowIfNull(rows);
-        return rows.Count(row => int.TryParse(row, CultureInfo.InvariantCulture, out _));
-    }
 }
