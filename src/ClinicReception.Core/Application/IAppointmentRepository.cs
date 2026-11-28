@@ -2,19 +2,22 @@ using ClinicReception.Core.Domain;
 
 namespace ClinicReception.Core.Application;
 
-/// <summary>Сховище записів на прийом: лише зберігання, без розрахунків.</summary>
+/// <summary>Сховище записів.</summary>
 public interface IAppointmentRepository
 {
     /// <summary>Додає новий запис.</summary>
-    /// <param name="appointment">Запис на прийом.</param>
+    /// <param name="appointment">Запис.</param>
     void Add(Appointment appointment);
 
-    /// <summary>Повертає запис за номером.</summary>
-    /// <param name="id">Номер запису.</param>
-    /// <returns>Знайдений запис або null, якщо такого номера немає.</returns>
+    /// <summary>Шукає запис за номером.</summary>
+    /// <param name="id">Номер.</param>
+    /// <returns>Запис або null.</returns>
     Appointment? GetById(int id);
 
-    /// <summary>Повертає всі записи.</summary>
-    /// <returns>Копія списку записів.</returns>
+    /// <summary>Усі записи.</summary>
+    /// <returns>Копія списку.</returns>
     IReadOnlyList<Appointment> GetAll();
+
+    /// <summary>Зберігає зміни.</summary>
+    void Save();
 }
