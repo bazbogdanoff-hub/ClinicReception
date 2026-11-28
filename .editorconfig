@@ -122,3 +122,6 @@ dotnet_diagnostic.CA1873.severity = none
 [tests/**.cs]
 # Імена тестів мають вигляд Метод_Умова_Результат (методичка ЛР3), тому підкреслення дозволені
 dotnet_diagnostic.CA1707.severity = none
+# тести описує їхнє ім'я, тому XML-коментарі в них зайві
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.SA1600.severity = none
