@@ -5,7 +5,7 @@ public sealed record WorkingHours
 {
     private const int OpeningHour = 9;
 
-    private const int ClosingHour = 17;
+    private const int ClosingHour = 18;
 
     private const int SlotMinutes = 30;
 
